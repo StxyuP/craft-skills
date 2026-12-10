@@ -99,8 +99,19 @@ link_atomically() {  # target link
     rm -f "$tmp"
     return 1
   fi
-  mv -f "$tmp" "$link" 2>/dev/null || { rm -f "$tmp"; return 1; }
-  return 0
+  # `mv tmp link` where link is a symlink to a directory moves tmp *inside* that
+  # directory. -T (GNU, BSD) makes mv replace the link itself; where -T is absent,
+  # fall back to unlink-then-rename, which is a much smaller window than the old
+  # delete-first flow but still not atomic.
+  if mv -T "$tmp" "$link" 2>/dev/null; then
+    return 0
+  fi
+  if [ -e "$link" ] || [ -L "$link" ]; then rm -f "$link"; fi
+  if mv "$tmp" "$link" 2>/dev/null; then
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
 }
 
 failed=0
