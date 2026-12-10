@@ -19,8 +19,9 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
    against the brief for genericness before writing code.
 2. **Structure before surface.** Fix information hierarchy, flow, and layout. Polish shadows,
    micro-copy, and animation only after the structure survives a squint test.
-3. **Spend boldness in one place.** One memorable element per screen; everything around it quiet.
-   Before shipping, remove one accessory.
+3. **Spend boldness in one place, and richness across the page.** One memorable element per screen;
+   everything around it quiet. A page that is only quiet is plain: vary density, use one warm signal
+   against a cool field, and give the eye a focal point at three times body size.
 4. **Tokens, not magic numbers.** Spacing on a 4px scale, type on a named scale, color through
    semantic variables. Two values that express the same rhythm get the same token.
 5. **Verify computed and rendered.** Confirm the served file contains the change, read resolved
@@ -33,6 +34,7 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 | Phase | Read |
 |---|---|
 | Find and pressure-test the visual direction | `references/direction.md` |
+| Add color, hierarchy, and focal interest to a flat page | `references/richness.md` |
 | Execute layout, type, color, spacing, motion | `references/build.md` |
 | Remove an AI-looking surface from existing UI | `references/unslop.md` |
 | Critique UX, accessibility, performance | `references/audit.md` |
@@ -56,3 +58,4 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 - A rendered screenshot at both breakpoints, inspected, with the computed spacing token quoted.
 - No horizontal overflow at `390px`; keyboard focus visible on every interactive element.
 - The plan file exists and matches the shipped palette, type, and layout.
+- The richness checklist passes at least 7 of 10, and the focal element is real content, not a placeholder.

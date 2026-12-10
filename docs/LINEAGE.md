@@ -38,6 +38,7 @@ differs. No upstream file is copied; the overlap gate in `scripts/check.py` enfo
 | Ordered unslop passes (spacing, color, icons, copy, type, layout, details, visuals, motion) | Local `unslop`, `unslop-ui` | MIT (ours) | Rewritten as ten passes with "what not to break" per pass. |
 | UX, accessibility, and performance critique | Local `impeccable` | MIT (ours) | Rewritten as an audit with severity, coordinates, and evidence. |
 | Design token taxonomy and `DESIGN.md` | Local `design-md` | MIT (ours) | Rewritten with validation rules (no raw hex, every token used, dark mode via semantic layer). |
+| Editorial measure/scale/rule weights, five magazine devices, cinematic key light and depth, CSS depth techniques | thanor.ai, adamarant, proofmatcher, Chrome visual-effects guide | Ideas (no code) | Synthesized into `richness.md` as measurable rules and a 10-point checklist. |
 
 ## writing-craft
 

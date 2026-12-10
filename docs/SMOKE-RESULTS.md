@@ -56,11 +56,27 @@ what passed, what broke, and the fix that landed.
 - **Fixed:** no code change. The limitation is already stated in `build.md`; the smoke test confirms
   the warning is real, not hypothetical.
 
+## 5. visual-craft — richness pass (after the first critique)
+
+- **Ran:** rebuilt the cold-chain page against `richness.md`: full-bleed dark hero with a radial key
+  light, a `−18.4°C` readout as the focal element, an amber ticker, a b-roll strip, a paper editorial
+  section with a pull quote and a 12 numeral, and a deep-teal stats band. Captured at `1440x900` and
+  `390x844`; `scrollWidth === innerWidth` at both.
+- **Passed:** the page now has one focal element at ~5× body, a cold/warm color strategy, a four-step
+  type scale, and a dark → amber → paper → deep section rhythm. The mobile layout keeps the focal
+  point and does not overflow.
+- **Found:** the b-roll panels were gradient placeholders, not real imagery. The rule now says a
+  gradient block is a placeholder and must be labeled or replaced.
+- **Found (false positives):** the vision review called the amber ticker and the stats labels
+  low-contrast. Measured ratios were **5.43:1** and **6.96:1**, both passing.
+- **Fixed:** b-roll rule and red flag in `richness.md`; the richness checklist is now part of the
+  visual-craft verification.
+
 ## Gate after fixes
 
 ```bash
 python scripts/check.py
-# checked 28 files, 0 problems
+# checked 29 files, 0 problems
 ```
 
 ## What this round proves
