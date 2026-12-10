@@ -47,10 +47,15 @@ jobs:
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
+          # List once, then grep the file. `tar | grep -q` makes grep exit on the
+          # first match, tar dies of SIGPIPE, and pipefail reports the archive as
+          # broken even when it is complete.
+          tar -tzf "craft-skills-$version.tar.gz" > listing.txt
           for name in code-craft deck-craft visual-craft writing-craft; do
-            tar -tzf "craft-skills-$version.tar.gz" | grep -qx "craft-skills-$version/skills/$name/SKILL.md" \
+            grep -qx "craft-skills-$version/skills/$name/SKILL.md" listing.txt \
               || { echo "missing $name in the archive" >&2; exit 1; }
           done
+          echo "all four skills present"
 
       - name: Publish
         env:
