@@ -45,7 +45,7 @@ differs. No upstream file is copied; the overlap gate in `scripts/check.py` enfo
 | English rhythm, concreteness, AI-tell removal | Local `humanizer → english-humanizer` | MIT | Rewritten as a four-pass edit with a tell list. |
 | Staged long-document co-authoring | `anthropics/skills → doc-coauthoring` | Apache-2.0 | Kept the stages; added the reader test and the open-questions deliverable. |
 | Skill anatomy, progressive disclosure, description rules, no-surprise rule | `anthropics/skills → skill-creator`, local `writing-for-agents` | Apache-2.0 / MIT | Merged into one authoring reference with a trigger test and a task test. |
-| Voice capture and blind validation | Local `phichok-voice` (private) | Private | Method only; no personal voice data is published. |
+| Voice capture and blind validation | A private local voice skill | Private | Method only; no personal voice data is published. |
 
 ## Deliberately dropped
 

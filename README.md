@@ -97,3 +97,9 @@ and `DietrichGebert/ponytail` (MIT). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_
 ## License
 
 MIT. Copyright (c) 2026 stx.
+
+Anyone can use, copy, modify, merge, publish, distribute, sublicense, and sell copies of this
+repository, provided the copyright notice and this permission notice ship with it. There is no
+warranty. Third-party mechanisms are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+and [`docs/LINEAGE.md`](docs/LINEAGE.md); the full Apache-2.0 text is in
+[`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).

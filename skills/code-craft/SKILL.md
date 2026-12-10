@@ -53,7 +53,7 @@ Load one reference. Loading four at once dilutes the procedure.
 
 ## Handoffs
 
-- Repository metrics (LOC, language mix, largest files): the `codebase-inspection` skill.
+- Repository metrics (LOC, language mix, largest files): a codebase-metrics skill (pygount, cloc) when the host ships one.
 - A spike is a throwaway probe to learn something; it is not a deliverable. Keep it labeled, and
   rebuild anything that survives through this contract.
 - A multi-file cleanup too large for one pass: split by file, then review each slice here.

@@ -12,7 +12,8 @@ is copied verbatim; the overlap gate in `docs/DESIGN.md` keeps 8-gram overlap un
 - **anthropics/claude-plugins-official** — `frontend-design`, `skill-creator`. Apache-2.0.
   https://github.com/anthropics/claude-plugins-official
 
-A copy of the Apache License 2.0 is available at https://www.apache.org/licenses/LICENSE-2.0.
+A copy of the Apache License 2.0 ships in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt) and is
+available at https://www.apache.org/licenses/LICENSE-2.0.
 
 ## MIT License
 

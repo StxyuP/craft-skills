@@ -47,7 +47,7 @@ documents and skills for agents.
 
 ## Handoffs
 
-- Full Thai corpus, fiction modes, and measurement scripts: the `humanizer` skill.
+- Full Thai corpus, fiction modes, and measurement scripts: a dedicated Thai prose skill when available.
 - One person's private voice DNA: keep it in a private reference, never in a public repo.
 - Citation-heavy research prose: pair with the `source-truth` reference in the `code-craft` skill.
 

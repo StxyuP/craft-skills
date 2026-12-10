@@ -47,8 +47,8 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 
 ## Handoffs
 
-- Palettes, font pairings, chart selection data: the `ui-ux-pro-max` skill.
-- Real-world design-system references (Stripe, Linear, Vercel): the `popular-web-designs` skill.
+- Palettes, font pairings, chart selection data: a UI data pack when the host ships one.
+- Real-world design-system references (Stripe, Linear, Vercel): a design-system reference library when available.
 - Hero imagery: an image-generation tool, art-directed to the plan, never stock filler.
 
 ## Verification
