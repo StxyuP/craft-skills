@@ -28,6 +28,9 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
    values with `getComputedStyle`, and measure layout at `1440×900` and `390×844`.
 6. **Copy is design content.** Every label, heading, and error message does one job in plain
    language. Placeholder copy that sounds templated makes the design feel templated.
+7. **One signature, tied to the subject.** A page is remembered for one technique that expresses the
+   product, not for five effects borrowed from a trend reel. Name it in one sentence and give it a
+   static fallback.
 
 ## Phase router
 
@@ -35,6 +38,8 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 |---|---|
 | Find and pressure-test the visual direction | `references/direction.md` |
 | Add color, hierarchy, and focal interest to a flat page | `references/richness.md` |
+| Add scroll, reveal, transition, or 3D motion | `references/motion.md` |
+| Give the site one memorable technique tied to its subject | `references/signature.md` |
 | Execute layout, type, color, spacing, motion | `references/build.md` |
 | Remove an AI-looking surface from existing UI | `references/unslop.md` |
 | Critique UX, accessibility, performance | `references/audit.md` |

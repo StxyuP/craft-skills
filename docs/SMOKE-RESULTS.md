@@ -72,11 +72,23 @@ what passed, what broke, and the fix that landed.
 - **Fixed:** b-roll rule and red flag in `richness.md`; the richness checklist is now part of the
   visual-craft verification.
 
+## 6. visual-craft — motion pass
+
+- **Ran:** added a masked headline, scroll-driven section reveals, and a three-card sticky stack to
+  the rich page. Tested at seven scroll positions and under `prefers-reduced-motion: reduce`.
+- **Found:** `CSS.supports('animation-timeline','view()')` returned true, but the actual opacity
+  curve was wrong: 1 before entry, 0.887 mid-view, 1 at exit. Support detection is not proof.
+- **Fixed:** the demo uses `IntersectionObserver` plus a CSS transition, which produced the expected
+  0→1 on entry; `motion.md` now requires measuring the curve at five scroll positions and falling
+  back to `IntersectionObserver` when the curve is wrong.
+- **Passed:** the sticky stack holds at its top offsets (110/130/150px); reduced motion disables
+  animation and transition while keeping the content visible.
+
 ## Gate after fixes
 
 ```bash
 python scripts/check.py
-# checked 29 files, 0 problems
+# checked 31 files, 0 problems
 ```
 
 ## What this round proves
