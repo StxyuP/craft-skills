@@ -14,7 +14,7 @@ that proves it.
 |---|---|---|
 | [`code-craft`](skills/code-craft/SKILL.md) | How to change code with the smallest complete diff, then prove it | source-of-truth first, smallest-change ladder, two-axis review, RED before GREEN |
 | [`deck-craft`](skills/deck-craft/SKILL.md) | How to make a deck that argues and survives inspection | one message per slide, every number traced, rendered QA |
-| [`visual-craft`](skills/visual-craft/SKILL.md) | How to design an interface with one direction | two-pass direction plan, AI-fingerprint calibration, computed + rendered checks, a measured plain-vs-rich verdict |
+| [`visual-craft`](skills/visual-craft/SKILL.md) | How to design an interface with one direction | two-pass direction plan, AI-fingerprint calibration, computed + rendered checks, a palette and type counted from the served CSS |
 | [`writing-craft`](skills/writing-craft/SKILL.md) | How to write prose that sounds human and keeps its facts | structure → rhythm → diction, banned-tell lists, read-aloud test |
 
 They share one vocabulary: evidence labels (`[verified]`, `[hypothesis]`, `[not found]`), severity
@@ -27,7 +27,7 @@ that spans code, UI, and docs can move between them without re-learning the lang
   proves it. "Every number traceable" comes with the claim table.
 - **Original text.** The methods were informed by the best public skill collections listed in
   `THIRD_PARTY_NOTICES.md`; the prose is ours.
-- **Bounded.** Four skills, 31 files, no dependency tree. Load one reference at a time; each is
+- **Bounded.** Four skills, 34 files, no dependency tree. Load one reference at a time; each is
   120–220 lines.
 - **Tool-agnostic.** Commands are examples, not requirements. The procedure survives if you use a
   different browser driver, deck builder, or test runner.
@@ -80,7 +80,6 @@ portable Agent Skills layout: frontmatter plus Markdown plus optional `reference
 ```
 skills/<name>/SKILL.md          operating contract + phase router
 skills/<name>/references/*.md   one procedure per file, with a Verification section
-skills/visual-craft/scripts/    visual_check.py — PLAIN or RICH for a rendered page
 docs/examples/                  plain.html, rich.html, compare.html
 scripts/check.py                the gate: frontmatter, structure, links, banned phrases
 CHANGELOG.md                    what changed, by version
@@ -90,7 +89,6 @@ CHANGELOG.md                    what changed, by version
 
 ```bash
 python scripts/check.py                                       # structure, links, frontmatter
-python skills/visual-craft/scripts/visual_check.py page.html  # PLAIN or RICH
 ```
 
 The gate parses frontmatter with PyYAML (a strict fallback parser runs where PyYAML is absent) and
@@ -101,10 +99,11 @@ file or directory, description caps (60 chars for SKILL.md, 90 for a reference),
 pipe counts, every reference pointed to from its SKILL.md, every local Markdown link resolving on
 disk, and every required skill present under `skills/`.
 
-Both are run by hand, when you want them. There is no CI: a repository of four markdown directories
+The gate is run by hand, when you want it. There is no CI: a repository of four markdown directories
 does not need a build, and the gate exists to catch a mistake while you are editing, not to gate a
-merge. `docs/examples/plain.html` and `rich.html` are there to confirm the checker still separates
-them after a change to a floor.
+merge. Palette and type counts are read off the served CSS by the model (the method is in
+`references/richness.md` sec. 4.1), and `docs/examples/plain.html` and `rich.html` are there to
+calibrate that reading: one hue and a pure white surface against three hues and a warm field.
 
 ## Lineage
 

@@ -4,7 +4,7 @@ description: "Ship the smallest correct change, then prove it runs."
 license: MIT
 metadata:
   author: stx
-  version: "0.5.0"
+  version: "0.7.0"
   family: craft-skills
 ---
 
@@ -33,6 +33,8 @@ Use when writing, reviewing, refactoring, debugging, or red-teaming code.
 | Situation | Read |
 |---|---|
 | Review a branch, a PR, or "review since X" | `references/review.md` |
+| Feedback arrived on your change: verify it, push back where wrong | `references/receive-review.md` |
+| Isolate work: worktree, baseline, merge/PR/keep | `references/branch.md` |
 | Security review: auth, input, secrets, endpoints, uploads, payments | `references/security.md` |
 | Decide how big a change should be | `references/smallest-change.md` |
 | Restructure code without changing behavior | `references/refactor.md` |
@@ -59,6 +61,7 @@ Load one reference. Loading four at once dilutes the procedure.
 - A spike is a throwaway probe to learn something; it is not a deliverable. Keep it labeled, and
   rebuild anything that survives through this contract.
 - A multi-file cleanup too large for one pass: split by file, then review each slice here.
+- The finishing choice on a branch (merge, PR, keep, discard) is always the user's; this skill verifies and presents, it does not decide.
 
 ## Verification
 

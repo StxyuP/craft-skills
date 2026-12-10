@@ -63,14 +63,27 @@ This section has numbers because "add some color" is advice, and a number is a t
 
 ### 4.1 The measurement
 
-Run the check before and after any color work:
+Count before and after any color work, from the CSS the page actually serves — the rendered
+page, not a draft stylesheet. Three counts, every color and size read off the computed styles
+of the elements that carry them, so a palette declared in a dead rule never enters the count.
 
-```bash
-python scripts/visual_check.py page.html
-```
+**Hues.** For each distinct hex or `rgb()` in use, take its hue angle (a color wheel or any
+OKLCH converter gives it; with neither, name the hue family: red, orange, yellow, green, blue,
+violet). Two colors are one hue when their angles sit within the same 30-degree bin. A color
+counts as chromatic when it is visibly colored, not a tint of grey — in OKLCH terms, chroma
+`C >= 0.04`.
 
-It reads every declared color and font size, converts to OKLCH, and prints four numbers. A page is
-`PLAIN` until all four floors are met:
+**Peak chroma.** The strongest color on the page, in OKLCH `C`. Below `0.12` every color on the
+page is a grey with a hint, however many hue families it spans.
+
+**Type scale.** The largest font size in use, in steps of 1.25 above body text (16px unless the
+design sets another body size): steps = log(largest / body) / log(1.25). Also count the distinct
+sizes in use.
+
+Run those counts over the two example pages before trusting your own reading of them: `plain.html`
+has 1 hue and 1 chromatic color, `rich.html` has 3 hues and 5 chromatic colors.
+
+| Floor | Value | Why it exists |
 
 | Floor | Value | Why it exists |
 |---|---|---|
@@ -79,8 +92,11 @@ It reads every declared color and font size, converts to OKLCH, and prints four 
 | Type scale | `>= 3` steps of 1.25 above `16px` | A headline under `1.95x` body is a label. |
 | Surface | not pure `#fff` / `#000` | A 100% neutral field has no temperature. |
 
-The tool also reports how many colors are chromatic (`C >= 0.04`) so you can see when a "three-hue
-palette" is three greys.
+Count the chromatic colors (`C >= 0.04`) alongside the hues, so you can see when a "three-hue
+palette" is three greys. The floors are advisory: a miss is answered in the report — fixed, or
+kept because the direction calls for it. An intentional monochrome page (a brief that calls for
+black and white, a scale that carries the contrast) ships with the reason written down, not
+fixed by adding a hue nobody asked for.
 
 ### 4.2 The two pages
 
@@ -94,7 +110,7 @@ palette" is three greys.
   sizes      [14.0, 16.0, 18.0, 24.0, 32.0, 40.0]
   - hues: 1 distinct (240), need 3
   - surface: pure #ffffff — a 100% neutral field has no temperature
-VERDICT: PLAIN
+1 hue, pure #ffffff surface — two floors missed
 ```
 
 It is clean. A reviewer would call it "professional". Nobody remembers it. White field, one blue,
@@ -107,7 +123,7 @@ cards in a row, statistics under a rule.
   hues       [30, 60, 180]
   max chroma 0.1739 (need 0.12)
   type scale 7.21 steps above 16px, largest 80.0px
-VERDICT: RICH
+3 hues, peak chroma 0.17, 7.21 type steps — every floor met
 ```
 
 | Role | Plain | Rich | What changed |
@@ -172,28 +188,27 @@ carries the page. That is the whole difference between the two files.
 
 ## 8. Richness checklist
 
-Two parts. The first is measured by the tool and cannot be self-graded; the second is a judgement
-call, and a page that fails three of them is plain, not minimal.
+Two parts. The first is counted from the served CSS (sec. 4.1) and quoted in the report; the
+second is a judgement call, and a page that fails three of them is plain, not minimal.
 
-Measured, must all pass:
+Counted, each floor met or answered in the report:
 
-1. `python scripts/visual_check.py page.html` prints `VERDICT: RICH`.
-2. Hues `>= 3`, chromatic colors `>= 4`, peak chroma `>= 0.12`.
-3. Type scale `>= 3` steps above body, and `>= 4` distinct sizes.
-4. Surface is not pure `#fff` or `#000`.
+1. Hues `>= 3`, chromatic colors `>= 4`, peak chroma `>= 0.12`.
+2. Type scale `>= 3` steps above body, and `>= 4` distinct sizes.
+3. Surface is not pure `#fff` or `#000`.
 
 Judged, at most two failures:
 
-5. One element at three times body size per screenful.
-6. At least one full-bleed or breakout element.
-7. One color-blocked band or tinted surface carrying real content.
-8. A caption or b-roll strip that adds information.
-9. Section spacing varies by at least two steps.
-10. One texture or lighting treatment: grain, glow, duotone.
-11. No three consecutive sections with the same density.
-12. At `390`, the focal point survives and nothing overflows.
+4. One element at three times body size per screenful.
+5. At least one full-bleed or breakout element.
+6. One color-blocked band or tinted surface carrying real content.
+7. A caption or b-roll strip that adds information.
+8. Section spacing varies by at least two steps.
+9. One texture or lighting treatment: grain, glow, duotone.
+10. No three consecutive sections with the same density.
+11. At `390`, the focal point survives and nothing overflows.
 
-A page that passes all four measured floors and still feels flat is failing 7, 9 or 11: the colors
+A page that meets every counted floor and still feels flat is failing 6, 8 or 10: the colors
 are there and the structure has no rhythm. Fix the structure, do not add a fourth hue.
 
 ## Red flags
@@ -212,8 +227,9 @@ are there and the structure has no rhythm. Fix the structure, do not add a fourt
 
 ## Verification
 
-- `python scripts/visual_check.py page.html` printed `VERDICT: RICH`, and the output is quoted in the
-  report. A page checked by eye alone is a page nobody measured.
+- The counts from sec. 4.1 (hues, chromatic colors, peak chroma, type steps, surface) are quoted
+  in the report. A missed floor is answered there — fixed, or kept because the direction calls
+  for it; an unanswered miss alongside the screenshots is an unfinished check.
 - Screenshots at `1440x900` and `390x844`, inspected side by side.
 - Count per screenful: focal elements = 1; accents <= 3; pull quotes <= 1.
 - Section padding varies by at least two steps across the page.

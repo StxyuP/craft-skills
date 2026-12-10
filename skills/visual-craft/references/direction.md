@@ -159,8 +159,8 @@ Words set the size of everything around them. Write them before the layout, not 
 
 - The plan file holds 4-6 named hex values, type roles, one chosen wireframe, and three to five principles.
 - The palette line carries a temperature word, and the hexes span at least three 30-degree hue bins
-  — checked by running `python scripts/visual_check.py` on a throwaway page built from the plan's
-  palette, and pasting the `hues` line into the plan.
+  — count them from the plan's palette with the method in `richness.md` sec. 4.1 (hue bins,
+  chroma, type steps) and paste the counts into the plan.
 - Each principle cites an input from section 1; a principle that would fit a neighbouring project is rewritten.
 - The revision log has at least one entry naming the default that was removed and why.
 - The blind plan was written and compared, and the differences are listed.

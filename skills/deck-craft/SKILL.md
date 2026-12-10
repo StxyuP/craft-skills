@@ -4,7 +4,7 @@ description: "Build decks that argue, trace every number, survive review."
 license: MIT
 metadata:
   author: stx
-  version: "0.5.0"
+  version: "0.7.0"
   family: craft-skills
 ---
 

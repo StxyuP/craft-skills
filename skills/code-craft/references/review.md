@@ -113,3 +113,10 @@ Three lines per finding: what, coordinate plus evidence, fix options. No praise,
 - Every `BLOCKER` and `CONFLICT` has a `file:line` coordinate and an evidence line.
 - Every bug fix shows a failing-first run and a passing run, quoted.
 - The report ends with exactly one verdict.
+
+## 9. Receive a review
+
+The other side of this file. Feedback on your own change is a claim about the code: read it whole,
+restate each item with a coordinate, and verify it against the source before implementing anything —
+`references/receive-review.md` carries the full procedure, including when to push back and why an
+unclear item blocks the clear ones.

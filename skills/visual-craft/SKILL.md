@@ -4,7 +4,7 @@ description: "Design with one direction, then verify rendered pixels."
 license: MIT
 metadata:
   author: stx
-  version: "0.5.0"
+  version: "0.7.0"
   family: craft-skills
 ---
 
@@ -21,8 +21,11 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
    micro-copy, and animation only after the structure survives a squint test.
 3. **Spend boldness in one place, and richness across the page.** One memorable element per screen;
    everything around it quiet. A page that is only quiet is plain: vary density, use one warm signal
-   against a cool field, and give the eye a focal point at three times body size. Plain is measured,
-   not argued: `scripts/visual_check.py` prints `PLAIN` or `RICH`, and a `PLAIN` page is unfinished.
+   against a cool field, and give the eye a focal point at three times body size. Flatness is
+   counted from the served CSS, then judged: hues, chroma, and type scale come off the page that
+   actually renders (`references/richness.md` sec. 4.1), and a count that misses a floor is answered
+   in the report — fixed, or kept because the direction calls for it. An intentional monochrome
+   page stays monochrome, and the brief says why.
 4. **Tokens, not magic numbers.** Spacing on a 4px scale, type on a named scale, color through
    semantic variables. Two values that express the same rhythm get the same token.
 5. **Verify computed and rendered.** Confirm the served file contains the change, read resolved
@@ -37,7 +40,7 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 
 | Tool | Use |
 |---|---|
-| `scripts/visual_check.py <page.html>` | Prints `PLAIN` or `RICH` with the numbers behind the verdict. Exit `1` on `PLAIN`. |
+| `docs/examples/plain.html` / `rich.html` | The same copy at two temperatures: count the palette and type scale in each (`references/richness.md` sec. 4.1) and see which floors the flat one misses. |
 | `docs/examples/plain.html` | What this skill produces when the color section is read as advice. |
 | `docs/examples/rich.html` | The same copy, same content, with a temperature and three hues. |
 
@@ -69,8 +72,9 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 
 ## Verification
 
-- `python scripts/visual_check.py <page>` printed `VERDICT: RICH`, quoted in the report. A page that
-  is `PLAIN` is not shipped, whatever it looks like to the person who built it.
+- The palette and type scale were counted from the served CSS (`references/richness.md` sec. 4.1)
+  and the counts quoted in the report. A missed floor is answered there — fixed, or kept because
+  the direction calls for it (an intentional monochrome page); an unanswered miss ships unfinished.
 - A rendered screenshot at both breakpoints, inspected, with the computed spacing token quoted.
 - No horizontal overflow at `390px`; keyboard focus visible on every interactive element.
 - The plan file exists and matches the shipped palette, type, and layout.

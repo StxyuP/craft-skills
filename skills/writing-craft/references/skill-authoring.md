@@ -92,6 +92,24 @@ different need). Show a fresh agent only the name and description and ask which 
 - Run it twice. A skill that works once and fails once has a variance bug, usually a vague
   completion criterion or a step whose order is implied rather than written.
 
+**Baseline eval.** A task test that passes proves the skill works once; it does not prove the
+skill caused it. Without the skill the model may produce the same output, and the skill is then
+dead weight that costs context on every run. So when the skill changes anything beyond a trigger,
+run the baseline:
+
+- Pick 2-3 realistic prompts — what a real user would actually say, not the skill's own vocabulary.
+- Spawn two runs of each prompt in the same turn: one fresh agent with the skill directory, one
+  with no skill (or, when improving an existing skill, a snapshot of the previous version taken
+  before editing).
+- While the runs execute, draft the assertions: objectively checkable statements about the output,
+  each with a descriptive name a reader understands at a glance. Keep subjective quality (taste,
+  voice) as a human judgement; do not force a number onto it.
+- Grade each run against the assertions from the artifacts, not from a summary of them. Record
+  pass rates per configuration, and the difference between them, in the PR or commit body.
+- Kill criteria: with-skill does not beat baseline on the assertions the skill exists to satisfy,
+  or wins only on prompts that name the skill. The fix is a sharper rule or a deleted rule, never a
+  friendlier prompt set.
+
 **Iterate.** Fix the rule the failure points to, not the test prompt. A change that only makes the
 test pass is overfitting and will fail on the next user. Two iterations with no improvement means
 the structure is wrong: split the skill, or cut a branch and give it its own file.
@@ -133,3 +151,4 @@ the structure is wrong: split the skill, or cut a branch and give it its own fil
 - Body length: `wc -l skills/<name>/SKILL.md` is under 500.
 - Every reference is reachable: `grep -o 'references/[a-z0-9-]*\.md' skills/<name>/SKILL.md | sort -u` lists the same files as `ls skills/<name>/references`.
 - The trigger test and the task test each have a recorded result, run twice, with the pass counts.
+- A skill that changes behavior beyond triggering has a baseline comparison: with-skill vs no-skill (or previous version), assertion pass rates recorded per configuration.

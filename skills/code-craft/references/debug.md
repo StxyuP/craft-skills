@@ -22,7 +22,28 @@ The line stops for the repository, not for one file. A failure in `parse` can co
 
 ## 2. Reproduce
 
-A failure you cannot re-run is a rumor. Get one command that fails on demand.
+A failure you cannot re-run is a rumor. Get one command that fails on demand — and treat that
+command as a product to tighten, not a hurdle to clear once. A loop that goes red on this bug is
+worth more than any amount of staring at the code; every later step just consumes it.
+
+Build it, roughly in this order: a failing test at the narrowest seam that reaches the bug; an
+HTTP call against a running dev server; a CLI invocation diffed against a known-good output; a
+headless-browser script asserting on DOM, console, or network; a replayed captured trace; a
+throwaway harness with the dependencies stubbed. Then tighten it:
+
+- **Faster:** cache the setup, skip unrelated init, narrow the scope to the one test.
+- **Sharper:** assert the user's exact symptom, not "did not crash".
+- **Steadier:** pin the clock, seed the RNG, isolate the filesystem, freeze the network.
+
+A 30-second flaky loop is barely better than no loop. For a bug that fires only sometimes, the goal
+is a higher reproduction rate, not a clean repro: loop the trigger, parallelize, add stress, narrow
+the timing window until the failure is common enough to debug against.
+
+Done means one named command, already run at least once, that is red-capable on this bug,
+deterministic (or pinned at a high rate), fast, and runnable unattended. Reading code to build a
+theory before that command exists is the failure this section prevents; if no loop can be built,
+say so, list what was tried, and ask for the reproducing environment or a captured artifact instead
+of hypothesizing without one.
 
 | Step | Command shape | Rules out |
 |---|---|---|
@@ -101,6 +122,11 @@ Do not bundle. The fix commit holds the fix and the regression test, nothing els
 
 ## 7. The failing case becomes a test
 
+- Put the test at the narrowest public seam that observes the bug — the function contract, the
+  HTTP response, the CLI output — never against an internal. A test coupled to internals breaks on
+  every refactor that preserves behavior, and teaches you nothing when it goes red for the wrong
+  reason. Name the seam before writing the test; if the only reachable seam is an internal detail,
+  that is a design finding, not a testing convenience.
 - Assert the observed wrong behavior as the expected right one: exact value, exact error type.
 - Name it after the behavior that broke: `test_empty` or `test_empty_returns_dict`, not `test_parse`.
 - Run it against the unfixed code first: stash the fix, run, unstash. It must fail.
@@ -161,3 +187,4 @@ One screen. Coordinates, not narrative.
 
 - `rg` output lists every caller of the changed function; each is updated or unchanged on purpose.
 - Full suite green, build green, and the original scenario run once by hand.
+- The report names the feedback-loop command used, and the seam the regression test asserts at.

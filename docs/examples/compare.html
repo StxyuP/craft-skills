@@ -78,7 +78,7 @@
   type scale 4.11 steps above 16px, largest 40.0px
   - hues: 1 distinct (240), need 3
   - surface: pure #ffffff — no temperature
-VERDICT: PLAIN</pre>
+1 hue, pure #ffffff surface — two floors missed</pre>
     <p class="note"><b>Clean, professional, forgettable.</b> White field, one blue, three equal
     cards in a row, a stat strip under a rule. Nothing is wrong. Nothing is decided.</p>
   </section>
@@ -93,7 +93,7 @@ VERDICT: PLAIN</pre>
   hues       [30, 60, 180]
   max chroma 0.1739 (need 0.12)
   type scale 7.21 steps above 16px, largest 80.0px
-VERDICT: RICH</pre>
+3 hues, peak chroma 0.17, 7.21 type steps — every floor met</pre>
     <p class="note"><b>Warm paper, ember signal, teal mass.</b> The eye lands on the headline, then
     the button, then the dark plate. The plate carries the number the strip used to bury.</p>
   </section>
@@ -110,8 +110,9 @@ VERDICT: RICH</pre>
     <tr><td>Display</td><td>40px sans</td><td>80px serif italic</td><td>Scale and voice</td></tr>
     <tr><td>Rhythm</td><td>cards, then a rule, then stats</td><td>split hero, then a dark plate, then ruled columns</td><td>Three different densities</td></tr>
   </table>
-  <p class="note">Run <code>python scripts/visual_check.py &lt;page&gt;</code> on either file to get
-  these numbers yourself. Exit code <code>1</code> on <code>PLAIN</code> is what lets CI refuse a flat page.</p>
+  <p class="note">Count the palette and type scale in either file yourself — the method is in
+  <code>references/richness.md</code> sec. 4.1. A missed floor is answered in the report, fixed or
+  kept on purpose; a direction that calls for monochrome keeps it, with the reason recorded.</p>
 </div>
 </body>
 </html>
