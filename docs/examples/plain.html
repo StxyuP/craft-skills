@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plain</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px; border-bottom: 1px solid var(--line);
+  }
+  .brand { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 16px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 64px 48px; }
+  .kicker { color: var(--accent); font-size: 16px; font-weight: 600; }
+  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; margin: 16px 0; max-width: 22ch; }
+  p.lead { font-size: 18px; color: var(--muted); max-width: 60ch; }
+  .actions { margin-top: 24px; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; padding: 12px 20px;
+         border-radius: 8px; text-decoration: none; font-size: 16px; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { font-size: 18px; margin: 0 0 8px; }
+  .card p { color: var(--muted); font-size: 16px; margin: 0; }
+  .stat { display: flex; gap: 48px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .stat b { font-size: 24px; display: block; }
+  .stat span { color: var(--muted); font-size: 16px; }
+
+  @media (max-width: 720px) {
+    header { padding: 16px 20px; }
+    nav a { margin-left: 16px; font-size: 14px; }
+    main { padding: 40px 20px; }
+    h1 { font-size: 32px; max-width: none; }
+    .grid { grid-template-columns: 1fr; margin-top: 40px; }
+    .stat { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Craft</div>
+  <nav><a href="#">งาน</a><a href="#">ทีม</a><a href="#">ติดต่อ</a></nav>
+</header>
+<main>
+  <div class="kicker">WORKSHOP</div>
+  <h1>พื้นที่สำหรับคนที่ลงมือทำจริง</h1>
+  <p class="lead">เราเปิดโรงงานเล็กๆ ให้คนที่อยากสร้างของด้วยมือ ได้ลอง ทำพัง แล้วทำใหม่ ในบรรยากาศที่ไม่ต้องขออนุญาตใคร</p>
+  <div class="actions">
+    <a class="btn" href="#">จองรอบเข้าชม</a>
+    <a class="btn ghost" href="#">ดูตาราง</a>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>เครื่องไม้เครื่องมือ</h3><p>เลื่อย กลึง เชื่อม ครบชุด พร้อมคนดูแล</p></div>
+    <div class="card"><h3>พื้นที่ทำงาน</h3><p>โต๊ะส่วนตัว 12 ตัว เปิดถึงเที่ยงคืน</p></div>
+    <div class="card"><h3>ชุมชน</h3><p>ทุกวันพฤหัสมีวงคุยเรื่องงานฝีมือ</p></div>
+  </div>
+  <div class="stat">
+    <div><b>12</b><span>โต๊ะทำงาน</span></div>
+    <div><b>340</b><span>สมาชิก</span></div>
+    <div><b>6</b><span>ปีที่เปิด</span></div>
+  </div>
+</main>
+</body>
+</html>

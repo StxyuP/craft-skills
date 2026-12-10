@@ -7,6 +7,34 @@ change without notice in a minor version, but a reference file is never removed 
 in `metadata.version`, and the gate fails when the two disagree, so a release cannot ship with a
 skill claiming a different version than the tag.
 
+## 0.4.0 — 2026-12-10
+
+`visual-craft` can now prove a page is not plain, and `code-craft` carries the portable-shell
+reference the installer work produced.
+
+### visual-craft
+
+- **"Plain" is a measurement, not an opinion.** `scripts/visual_check.py` reads every declared color
+  and font size, converts to OKLCH, and prints `PLAIN` or `RICH` against four floors: three distinct
+  30-degree hue bins, peak chroma `>= 0.12`, three type steps above body, and a surface that is not
+  pure `#fff` or `#000`. Exit code `1` on `PLAIN`, so CI can refuse a flat page.
+- **Two example pages that differ only in temperature.** `docs/examples/plain.html` and `rich.html`
+  carry identical copy; the checker separates them, and `docs/examples/compare.html` shows them side
+  by side with the numbers. The plain page is what the skill produced when its color section was read
+  as advice.
+- **The direction phase now demands a palette with a temperature** and a hue spread, checked against
+  the tool before any markup exists, so a monochrome plan is caught while it is still a plan.
+- **The richness checklist split in two.** Four floors are measured and cannot be self-graded; eight
+  remain judgement calls. The old "7 of 10" let a model pass itself.
+- **Both examples hold at `390px`** with a real viewport meta and a stacking rule, so the mobile claim
+  in the skill is backed by two files that were actually rendered at that width.
+
+### code-craft
+
+- **`references/portable-shell.md`**: six traps that each cost a red CI run — delete-before-restore,
+  `ln -s` into an existing directory, `grep -q` closing a pipe under `pipefail`, unresolved path
+  prefixes on macOS, testing only the happy path, and a tag check that never fires.
+
 ## 0.3.0 — 2026-12-10
 
 Installer transactions that can be rolled back, and a gate that can see a broken anchor or a

@@ -14,7 +14,7 @@ that proves it.
 |---|---|---|
 | [`code-craft`](skills/code-craft/SKILL.md) | How to change code with the smallest complete diff, then prove it | source-of-truth first, smallest-change ladder, two-axis review, RED before GREEN |
 | [`deck-craft`](skills/deck-craft/SKILL.md) | How to make a deck that argues and survives inspection | one message per slide, every number traced, rendered QA |
-| [`visual-craft`](skills/visual-craft/SKILL.md) | How to design an interface with one direction | two-pass direction plan, AI-fingerprint calibration, computed + rendered checks |
+| [`visual-craft`](skills/visual-craft/SKILL.md) | How to design an interface with one direction | two-pass direction plan, AI-fingerprint calibration, computed + rendered checks, a measured plain-vs-rich verdict |
 | [`writing-craft`](skills/writing-craft/SKILL.md) | How to write prose that sounds human and keeps its facts | structure → rhythm → diction, banned-tell lists, read-aloud test |
 
 They share one vocabulary: evidence labels (`[verified]`, `[hypothesis]`, `[not found]`), severity

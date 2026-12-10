@@ -59,12 +59,79 @@ within two steps of body.
 
 ## 4. Color that carries
 
+This section has numbers because "add some color" is advice, and a number is a target.
+
+### 4.1 The measurement
+
+Run the check before and after any color work:
+
+```bash
+python scripts/visual_check.py page.html
+```
+
+It reads every declared color and font size, converts to OKLCH, and prints four numbers. A page is
+`PLAIN` until all four floors are met:
+
+| Floor | Value | Why it exists |
+|---|---|---|
+| Hues | `>= 3` distinct 30-degree bins | One hue is a monochrome page with an accent. Three is a palette. |
+| Peak chroma | `>= 0.12` | Below this every color is a grey with a hint. Three pastels in three hue families still read as one washed surface. |
+| Type scale | `>= 3` steps of 1.25 above `16px` | A headline under `1.95x` body is a label. |
+| Surface | not pure `#fff` / `#000` | A 100% neutral field has no temperature. |
+
+The tool also reports how many colors are chromatic (`C >= 0.04`) so you can see when a "three-hue
+palette" is three greys.
+
+### 4.2 The two pages
+
+`docs/examples/plain.html` is what this skill produces when the color section is read as advice:
+
+```
+6 colors, 1 chromatic
+  hues       [240]
+  max chroma 0.2152 (need 0.12)
+  type scale 4.11 steps above 16px, largest 40.0px
+  sizes      [14.0, 16.0, 18.0, 24.0, 32.0, 40.0]
+  - hues: 1 distinct (240), need 3
+  - surface: pure #ffffff — a 100% neutral field has no temperature
+VERDICT: PLAIN
+```
+
+It is clean. A reviewer would call it "professional". Nobody remembers it. White field, one blue,
+cards in a row, statistics under a rule.
+
+`docs/examples/rich.html` moves the same copy to a warm paper field with three hues:
+
+```
+11 colors, 5 chromatic
+  hues       [30, 60, 180]
+  max chroma 0.1739 (need 0.12)
+  type scale 7.21 steps above 16px, largest 80.0px
+VERDICT: RICH
+```
+
+| Role | Plain | Rich | What changed |
+|---|---|---|---|
+| Field | `#ffffff` | `#f6f1e7` paper | A temperature, so the ink reads as ink |
+| Ink | `#111827` | `#17130e` warm black | Same contrast, less clinical |
+| Signal | `#2563eb` | `#c2410c` ember | A signal that belongs to the subject |
+| Counterweight | none | `#0f4c46` deep teal | Cool mass against the warm field |
+| Second accent | none | `#e0a21b` brass | The number and one inline word |
+| Rule / border | `#e5e7eb` | `#ded3bf` | Borders tinted with the field, not grey |
+| Display | 40px sans | 80px display | Scale and voice, with weight as the floor |
+
+Hues go `[240]` to `[30, 60, 180]`: the blue stays only as a cool counterweight, and the warm field
+carries the page. That is the whole difference between the two files.
+
+### 4.3 Ratios
+
 - **60-30-10:** dominant surface, secondary surface, accent. A page with 95% neutral and 5% accent
   reads as plain, not restrained.
 - **Tinted neutrals.** Paper is warm off-white; ink is near-black with a hue. Pure `#FFF` and `#000`
-  flatten the page.
-- **One saturated accent plus one support.** Temperature contrast does the work: a warm signal on a
-  cool field, or the reverse. Use the accent at most three times per screen.
+  flatten the page — the checker fails a pure white surface for this reason.
+- **Two signals, opposed in temperature.** Warm ember against cool teal reads as a decision; two
+  cool blues read as a default. The second signal earns its place by carrying a different kind of
+  information (a number, a state, a date), not by decorating a second button.
 - **Color blocking.** One full-bleed band in a second surface color per page. It resets the eye.
 - **Gradients as light.** Radial glow behind the focal element, mesh or noise for texture, `oklab`
   interpolation for clean ramps. A gradient that replaces hierarchy is decoration; a gradient that
@@ -105,18 +172,29 @@ within two steps of body.
 
 ## 8. Richness checklist
 
-Run before shipping; a page that fails three or more is plain, not minimal.
+Two parts. The first is measured by the tool and cannot be self-graded; the second is a judgement
+call, and a page that fails three of them is plain, not minimal.
 
-1. One element at three times body size per screenful.
-2. At least one full-bleed or breakout element.
-3. At least one color-blocked band or tinted surface.
-4. One warm accent against a cool field (or the reverse), used at most three times.
-5. A type scale with at least four steps, display clearly above body.
-6. A caption or b-roll strip that adds information.
-7. Section spacing varies by at least two steps.
-8. One texture or lighting treatment: grain, glow, duotone.
-9. No three consecutive sections with the same density.
-10. At `390`, the focal point survives and nothing overflows.
+Measured, must all pass:
+
+1. `python scripts/visual_check.py page.html` prints `VERDICT: RICH`.
+2. Hues `>= 3`, chromatic colors `>= 4`, peak chroma `>= 0.12`.
+3. Type scale `>= 3` steps above body, and `>= 4` distinct sizes.
+4. Surface is not pure `#fff` or `#000`.
+
+Judged, at most two failures:
+
+5. One element at three times body size per screenful.
+6. At least one full-bleed or breakout element.
+7. One color-blocked band or tinted surface carrying real content.
+8. A caption or b-roll strip that adds information.
+9. Section spacing varies by at least two steps.
+10. One texture or lighting treatment: grain, glow, duotone.
+11. No three consecutive sections with the same density.
+12. At `390`, the focal point survives and nothing overflows.
+
+A page that passes all four measured floors and still feels flat is failing 7, 9 or 11: the colors
+are there and the structure has no rhythm. Fix the structure, do not add a fourth hue.
 
 ## Red flags
 
@@ -134,8 +212,10 @@ Run before shipping; a page that fails three or more is plain, not minimal.
 
 ## Verification
 
+- `python scripts/visual_check.py page.html` printed `VERDICT: RICH`, and the output is quoted in the
+  report. A page checked by eye alone is a page nobody measured.
 - Screenshots at `1440x900` and `390x844`, inspected side by side.
-- Count per screenful: focal elements = 1; type steps >= 4; accents <= 3; pull quotes <= 1.
+- Count per screenful: focal elements = 1; accents <= 3; pull quotes <= 1.
 - Section padding varies by at least two steps across the page.
 - Contrast measured for body, muted, and accent; overflow check at `390`.
 - One lighting direction: every shadow and glow agrees with it.

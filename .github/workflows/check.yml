@@ -28,6 +28,14 @@ jobs:
         run: python scripts/check.py
       - name: Run gate tests
         run: python scripts/test_gate.py
+      - name: Test the visual richness checker
+        run: python skills/visual-craft/scripts/test_visual_check.py
+      - name: Prove the checker separates the two example pages
+        run: |
+          python skills/visual-craft/scripts/visual_check.py docs/examples/rich.html
+          if python skills/visual-craft/scripts/visual_check.py docs/examples/plain.html; then
+            echo "plain.html was expected to be PLAIN"; exit 1
+          fi
 
   installer:
     name: installer (${{ matrix.os }})

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rich</title>
+<style>
+  :root {
+    --paper: #f6f1e7;
+    --ink: #17130e;
+    --muted: #6b5c48;
+    --rule: #ded3bf;
+    --ember: #c2410c;
+    --teal: #0f4c46;
+    --brass: #e0a21b;
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --text: "Segoe UI", -apple-system, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--text); font-size: 19px; line-height: 1.55;
+  }
+  header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 28px 56px; border-bottom: 1px solid var(--rule);
+  }
+  .brand { font-family: var(--display); font-size: 25px; letter-spacing: 0.01em; }
+  .brand i { color: var(--ember); font-style: normal; }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 28px; font-size: 14px;
+          text-transform: uppercase; letter-spacing: 0.16em; }
+  main { max-width: 1180px; margin: 0 auto; padding: 72px 56px 96px; }
+  .kicker {
+    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--ember); font-weight: 700;
+  }
+  h1 {
+    font-family: var(--display); font-size: 80px; line-height: 0.98;
+    letter-spacing: -0.02em; margin: 18px 0 0; max-width: 18ch;
+  }
+  h1 em { font-style: italic; color: var(--teal); }
+  .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px; align-items: end; margin-top: 8px; }
+  .lead { font-size: 25px; line-height: 1.4; color: var(--muted); max-width: 34ch; margin: 0 0 24px; }
+  .lead strong { color: var(--ink); font-weight: 600; }
+  .actions { display: flex; gap: 12px; align-items: center; }
+  .btn {
+    background: var(--ember); color: #fff8ef; padding: 16px 26px; text-decoration: none;
+    font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
+    box-shadow: 0 12px 24px -14px rgba(194, 65, 12, 0.9);
+  }
+  .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); box-shadow: none; }
+  .plate {
+    background: var(--teal); color: #f1ece0; padding: 32px; position: relative; overflow: hidden;
+  }
+  .plate::after {
+    content: ""; position: absolute; inset: auto -60px -80px auto; width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(224,162,27,0.55), transparent 65%);
+  }
+  .plate .num { font-family: var(--display); font-size: 60px; line-height: 1; color: var(--brass); }
+  .plate p { font-size: 14px; margin: 8px 0 0; letter-spacing: 0.02em; opacity: 0.85; }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 88px;
+           border-top: 1px solid var(--rule); }
+  .cell { padding: 32px 32px 32px 0; border-right: 1px solid var(--rule); }
+  .cell:last-child { border-right: 0; padding-left: 32px; }
+  .cell:not(:first-child) { padding-left: 32px; }
+  .cell h3 { font-family: var(--display); font-size: 34px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .cell p { font-size: 16px; color: var(--muted); margin: 0; max-width: 30ch; }
+  .cell b { color: var(--brass); font-weight: 700; }
+  footer { border-top: 1px solid var(--rule); padding: 24px 56px; color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 720px) {
+    header { padding: 20px 20px; }
+    nav a { margin-left: 16px; }
+    main { padding: 40px 20px 56px; }
+    h1 { font-size: 44px; max-width: none; }
+    .split { grid-template-columns: 1fr; gap: 28px; align-items: start; }
+    .lead { font-size: 19px; max-width: none; }
+    .plate { padding: 24px; }
+    .strip { grid-template-columns: 1fr; margin-top: 48px; }
+    .cell, .cell:last-child, .cell:not(:first-child) {
+      padding: 24px 0; border-right: 0; border-bottom: 1px solid var(--rule);
+    }
+    .cell:last-child { border-bottom: 0; }
+    footer { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Craft<i>.</i></div>
+  <nav><a href="#">งาน</a><a href="#">ทีม</a><a href="#">ติดต่อ</a></nav>
+</header>
+<main>
+  <div class="kicker">Workshop · Bangkok</div>
+  <h1>พื้นที่สำหรับคนที่<em>ลงมือทำ</em>จริง</h1>
+  <div class="split">
+    <div>
+      <p class="lead">เราเปิดโรงงานเล็กๆ ให้คนที่อยากสร้างของด้วยมือ ได้ลอง <strong>ทำพัง</strong> แล้วทำใหม่ ในที่ที่ไม่ต้องขออนุญาตใคร</p>
+      <div class="actions">
+        <a class="btn" href="#">จองรอบเข้าชม</a>
+        <a class="btn ghost" href="#">ดูตาราง</a>
+      </div>
+    </div>
+    <div class="plate">
+      <div class="num">12</div>
+      <p>โต๊ะทำงานส่วนตัว เปิดถึงเที่ยงคืน</p>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="cell"><h3>เครื่องมือ</h3><p>เลื่อย กลึง เชื่อม ครบชุด พร้อมช่างดูแล <b>ทุกวัน</b></p></div>
+    <div class="cell"><h3>พื้นที่</h3><p>โรงงาน 380 ตร.ม. เพดานสูง 6 เมตร ระบายอากาศจริง</p></div>
+    <div class="cell"><h3>ชุมชน</h3><p>ทุกวันพฤหัสมีวงคุยเรื่องงานฝีมือ ไม่มีค่าใช้จ่าย</p></div>
+  </div>
+</main>
+<footer>340 สมาชิก · 6 ปีที่เปิด · ซอยสุขุมวิท 56</footer>
+</body>
+</html>

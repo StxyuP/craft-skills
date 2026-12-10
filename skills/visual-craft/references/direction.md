@@ -47,7 +47,12 @@ principles
 - color appears only in the bottle photograph and the allocation bar
 ```
 
-- **Palette**: 4-6 named hex values. Name them by material, not by hue: `bottle`, `wax`, `straw`, not `green-700`. Cover a ground, one surface, one text color, one accent, and at most one supporting tone.
+- **Palette**: 4-6 named hex values. Name them by material, not by hue: `bottle`, `wax`,
+  `straw`, not `green-700`. Cover a ground, one surface, one text color, one accent, and at most
+  one supporting tone. Then state the temperature in one word (`warm paper`, `cold steel`) and
+  check the spread: if every hex lands in one 30-degree hue bin, the plan is plain by construction
+  and no amount of spacing will save it. A warm ground with a cool accent is the cheapest way to
+  a page that has a temperature.
 - **Type**: name the families, their roles, and the sizes that matter. Two families maximum; a third only for code or data.
 - **Layout**: one sentence plus two or three ASCII wireframes to compare. Label each by its organizing idea, not by `option 1`. State the alignment: left for reading, centered only for one or two short lines, justified never.
 - **Principles**: three to five lines that would be false on another project. `Generous whitespace` is true everywhere and therefore says nothing. `Prices right-aligned in a fixed column so a buyer can scan a page of them` is a decision.
@@ -153,6 +158,9 @@ Words set the size of everything around them. Write them before the layout, not 
 ## Verification
 
 - The plan file holds 4-6 named hex values, type roles, one chosen wireframe, and three to five principles.
+- The palette line carries a temperature word, and the hexes span at least three 30-degree hue bins
+  — checked by running `python scripts/visual_check.py` on a throwaway page built from the plan's
+  palette, and pasting the `hues` line into the plan.
 - Each principle cites an input from section 1; a principle that would fit a neighbouring project is rewritten.
 - The revision log has at least one entry naming the default that was removed and why.
 - The blind plan was written and compared, and the differences are listed.

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>visual-craft: plain vs rich</title>
+<style>
+  :root {
+    --paper: #f6f1e7;
+    --ink: #17130e;
+    --muted: #6b5c48;
+    --rule: #ded3bf;
+    --ember: #c2410c;
+    --teal: #0f4c46;
+    --brass: #e0a21b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Segoe UI", -apple-system, Roboto, sans-serif;
+    font-size: 17px; line-height: 1.55;
+  }
+  header { padding: 28px 40px 20px; border-bottom: 1px solid var(--rule); }
+  .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+            color: var(--ember); font-weight: 700; }
+  h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif;
+       font-size: 44px; line-height: 1; letter-spacing: -0.02em; margin: 12px 0 0; }
+  h1 em { font-style: italic; color: var(--teal); }
+  .sub { color: var(--muted); margin: 10px 0 0; max-width: 62ch; }
+
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .side { padding: 24px 24px 32px; border-right: 1px solid var(--rule); }
+  .side:last-child { border-right: 0; }
+  .tag { display: flex; align-items: baseline; justify-content: space-between;
+         margin-bottom: 14px; }
+  .tag h2 { font-family: "Iowan Old Style", Palatino, Georgia, serif;
+            font-size: 25px; margin: 0; letter-spacing: -0.01em; }
+  .verdict { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+             font-weight: 700; padding: 5px 10px; }
+  .verdict.plain { background: #fde8d7; color: #9a3412; }
+  .verdict.rich { background: #d8e9e2; color: var(--teal); }
+  .frame { width: 100%; height: 460px; border: 1px solid var(--rule); background: #fff; }
+  pre { margin: 14px 0 0; padding: 14px 16px; background: #efe8da; border-left: 3px solid var(--brass);
+        font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5;
+        overflow-x: auto; color: #2b241b; }
+  .note { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+  .note b { color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; margin-top: 14px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  th { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  @media (max-width: 900px) {
+    .board { grid-template-columns: 1fr; }
+    .side { border-right: 0; border-bottom: 1px solid var(--rule); }
+    header { padding: 20px; }
+    h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">visual-craft · same copy, same content</div>
+  <h1>The only difference is <em>temperature</em></h1>
+  <p class="sub">Both pages below carry identical Thai copy for the same workshop brand. One was built
+  by following the color section as advice. The other was built by meeting four numbers first.</p>
+</header>
+
+<div class="board">
+  <section class="side">
+    <div class="tag">
+      <h2>plain.html</h2>
+      <span class="verdict plain">Plain</span>
+    </div>
+    <iframe class="frame" src="plain.html" title="plain example"></iframe>
+    <pre>6 colors, 1 chromatic
+  hues       [240]
+  max chroma 0.2152 (need 0.12)
+  type scale 4.11 steps above 16px, largest 40.0px
+  - hues: 1 distinct (240), need 3
+  - surface: pure #ffffff — no temperature
+VERDICT: PLAIN</pre>
+    <p class="note"><b>Clean, professional, forgettable.</b> White field, one blue, three equal
+    cards in a row, a stat strip under a rule. Nothing is wrong. Nothing is decided.</p>
+  </section>
+
+  <section class="side">
+    <div class="tag">
+      <h2>rich.html</h2>
+      <span class="verdict rich">Rich</span>
+    </div>
+    <iframe class="frame" src="rich.html" title="rich example"></iframe>
+    <pre>11 colors, 5 chromatic
+  hues       [30, 60, 180]
+  max chroma 0.1739 (need 0.12)
+  type scale 7.21 steps above 16px, largest 80.0px
+VERDICT: RICH</pre>
+    <p class="note"><b>Warm paper, ember signal, teal mass.</b> The eye lands on the headline, then
+    the button, then the dark plate. The plate carries the number the strip used to bury.</p>
+  </section>
+</div>
+
+<div class="side" style="border-top: 1px solid var(--rule);">
+  <table>
+    <tr><th>Role</th><th>Plain</th><th>Rich</th><th>Why</th></tr>
+    <tr><td>Field</td><td><code>#ffffff</code></td><td><code>#f6f1e7</code></td><td>A temperature, so ink reads as ink</td></tr>
+    <tr><td>Ink</td><td><code>#111827</code></td><td><code>#17130e</code></td><td>Same contrast, less clinical</td></tr>
+    <tr><td>Signal</td><td><code>#2563eb</code></td><td><code>#c2410c</code></td><td>A signal that belongs to the subject</td></tr>
+    <tr><td>Counterweight</td><td>none</td><td><code>#0f4c46</code></td><td>Cool mass against the warm field</td></tr>
+    <tr><td>Second accent</td><td>none</td><td><code>#e0a21b</code></td><td>Carries the number, not a second button</td></tr>
+    <tr><td>Display</td><td>40px sans</td><td>80px serif italic</td><td>Scale and voice</td></tr>
+    <tr><td>Rhythm</td><td>cards, then a rule, then stats</td><td>split hero, then a dark plate, then ruled columns</td><td>Three different densities</td></tr>
+  </table>
+  <p class="note">Run <code>python scripts/visual_check.py &lt;page&gt;</code> on either file to get
+  these numbers yourself. Exit code <code>1</code> on <code>PLAIN</code> is what lets CI refuse a flat page.</p>
+</div>
+</body>
+</html>
