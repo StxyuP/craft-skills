@@ -37,8 +37,7 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 
 | Tool | Use |
 |---|---|
-| `scripts/visual_check.py <page.html>` | Prints `PLAIN` or `RICH` with the numbers behind the verdict. Exit `1` on `PLAIN`, so CI can fail on it. |
-| `scripts/test_visual_check.py` | The checker's own tests. Run after changing a floor. |
+| `scripts/visual_check.py <page.html>` | Prints `PLAIN` or `RICH` with the numbers behind the verdict. Exit `1` on `PLAIN`. |
 | `docs/examples/plain.html` | What this skill produces when the color section is read as advice. |
 | `docs/examples/rich.html` | The same copy, same content, with a temperature and three hues. |
 

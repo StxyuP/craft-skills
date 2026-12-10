@@ -26,9 +26,7 @@ that spans code, UI, and docs can move between them without re-learning the lang
 - **Falsifiable rules.** "Verify computed, not declared" comes with the `getComputedStyle` call that
   proves it. "Every number traceable" comes with the claim table.
 - **Original text.** The methods were informed by the best public skill collections; the prose is
-  ours. `docs/LINEAGE.md` credits every mechanism, `docs/PROVENANCE.md` reports the measured
-  originality (99.997% of 8-grams absent from upstream, zero 12-gram matches), and a gate keeps the
-  overlap under control against the upstream sources.
+  ours. `docs/LINEAGE.md` credits every mechanism and says how our version differs.
 - **Bounded.** Four skills, 31 files, no dependency tree. Load one reference at a time; each is
   120–220 lines.
 - **Tool-agnostic.** Commands are examples, not requirements. The procedure survives if you use a
@@ -82,23 +80,17 @@ portable Agent Skills layout: frontmatter plus Markdown plus optional `reference
 ```
 skills/<name>/SKILL.md          operating contract + phase router
 skills/<name>/references/*.md   one procedure per file, with a Verification section
-docs/DESIGN.md                  why this family exists and how it is built
-docs/HOUSE-STYLE.md             the writing contract every file follows
+skills/visual-craft/scripts/    visual_check.py — PLAIN or RICH for a rendered page
+docs/examples/                  plain.html, rich.html, compare.html
 docs/LINEAGE.md                 mechanism → source → license
-docs/PROVENANCE.md              measured originality, method, reproduce
-docs/SMOKE-RESULTS.md           end-to-end runs and what they fixed
-scripts/check.py                quality gate: frontmatter, structure, links, overlap
-scripts/test_gate.py            proves the gate fails on each break it claims to catch
-skills/visual-craft/scripts/    the plain-vs-rich checker and its tests
+scripts/check.py                the gate: frontmatter, structure, links, banned phrases
 CHANGELOG.md                    what changed, by version
 ```
 
 ## Quality gate
 
 ```bash
-python scripts/check.py                          # structure, links, frontmatter
-python scripts/check.py --corpus /path/to/upstream/skills   # + originality
-python scripts/test_gate.py                      # 32 tests: each break is caught
+python scripts/check.py                                       # structure, links, frontmatter
 python skills/visual-craft/scripts/visual_check.py page.html  # PLAIN or RICH
 ```
 
@@ -108,12 +100,12 @@ file or directory, description caps (60 chars for SKILL.md, 90 for a reference),
 `metadata.author: stx`, `metadata.version` equal to `VERSION`, unknown keys, size caps, a
 `## Verification` section per file, banned phrases outside code fences, table rows with consistent
 pipe counts, every reference pointed to from its SKILL.md, every local Markdown link resolving on
-disk, every required skill present under `skills/`, and 8-gram overlap against an upstream corpus
-(fails above 5% per file).
+disk, and every required skill present under `skills/`.
 
-CI runs the gate and its tests on Ubuntu and Windows, then checks that the visual checker separates
-`docs/examples/rich.html` from `docs/examples/plain.html`. A page that regresses to one hue and a white
-field fails the build.
+Both are run by hand, when you want them. There is no CI: a repository of four markdown directories
+does not need a build, and the gate exists to catch a mistake while you are editing, not to gate a
+merge. `docs/examples/plain.html` and `rich.html` are there to confirm the checker still separates
+them after a change to a floor.
 
 ## Lineage
 
