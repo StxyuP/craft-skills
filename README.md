@@ -25,8 +25,8 @@ that spans code, UI, and docs can move between them without re-learning the lang
 
 - **Falsifiable rules.** "Verify computed, not declared" comes with the `getComputedStyle` call that
   proves it. "Every number traceable" comes with the claim table.
-- **Original text.** The methods were informed by the best public skill collections; the prose is
-  ours. `docs/LINEAGE.md` credits every mechanism and says how our version differs.
+- **Original text.** The methods were informed by the best public skill collections listed in
+  `THIRD_PARTY_NOTICES.md`; the prose is ours.
 - **Bounded.** Four skills, 31 files, no dependency tree. Load one reference at a time; each is
   120–220 lines.
 - **Tool-agnostic.** Commands are examples, not requirements. The procedure survives if you use a
@@ -82,7 +82,6 @@ skills/<name>/SKILL.md          operating contract + phase router
 skills/<name>/references/*.md   one procedure per file, with a Verification section
 skills/visual-craft/scripts/    visual_check.py — PLAIN or RICH for a rendered page
 docs/examples/                  plain.html, rich.html, compare.html
-docs/LINEAGE.md                 mechanism → source → license
 scripts/check.py                the gate: frontmatter, structure, links, banned phrases
 CHANGELOG.md                    what changed, by version
 ```
@@ -112,7 +111,7 @@ them after a change to a floor.
 Methods were informed by `anthropics/skills` (Apache-2.0), `anthropics/claude-plugins-official`
 (Apache-2.0), `obra/superpowers` (MIT), `mattpocock/skills` (MIT), `addyosmani/agent-skills` (MIT),
 and `DietrichGebert/ponytail` (MIT). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and
-[`docs/LINEAGE.md`](docs/LINEAGE.md).
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## License
 
@@ -121,5 +120,5 @@ MIT. Copyright (c) 2026 stx.
 Anyone can use, copy, modify, merge, publish, distribute, sublicense, and sell copies of this
 repository, provided the copyright notice and this permission notice ship with it. There is no
 warranty. Third-party mechanisms are credited in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
-and [`docs/LINEAGE.md`](docs/LINEAGE.md); the full Apache-2.0 text is in
+and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); the full Apache-2.0 text is in
 [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).

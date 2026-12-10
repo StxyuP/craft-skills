@@ -136,4 +136,4 @@ visitor describes to a friend the next day.
 
 Techniques and constraints synthesized from Matter.js docs, Three.js material docs, The Book of
 Shaders, ordered-dithering write-ups (Maxime Heckel, Codrops, gradients.sh), and public award-site
-case studies. See `docs/LINEAGE.md`.
+case studies.

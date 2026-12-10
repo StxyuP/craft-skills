@@ -1,8 +1,8 @@
 # Third-party notices
 
 This repository contains original text. Its methods were informed by the following public skill
-collections. Where a mechanism is recognizable, it is credited in `docs/LINEAGE.md`. No upstream file
-is copied verbatim; the overlap gate in `docs/DESIGN.md` keeps 8-gram overlap under 5% per file.
+collections; where a mechanism is recognisable, it is an Apache-2.0 or MIT mechanism rewritten in
+our own structure. No upstream file is copied.
 
 ## Apache License 2.0
 

@@ -137,5 +137,4 @@ Each entry: what it does, when it earns its cost, and the fallback.
 ## Sources
 
 Techniques and constraints synthesized from MDN's scroll-driven animations guide, GSAP ScrollTrigger
-docs, Chrome's View Transitions documentation, the Lenis README, and WCAG 2.3. See
-`docs/LINEAGE.md`.
+docs, Chrome's View Transitions documentation, the Lenis README, and WCAG 2.3.

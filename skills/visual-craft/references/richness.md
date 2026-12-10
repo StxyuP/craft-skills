@@ -224,4 +224,4 @@ are there and the structure has no rhythm. Fix the structure, do not add a fourt
 
 Numbers and devices synthesized from editorial web-design practice (thanor.ai editorial spec;
 adamarant's five magazine devices; proofmatcher's cinematic-interface lighting; Chrome's visual
-effects guidance). See `docs/LINEAGE.md`.
+effects guidance).
