@@ -4,7 +4,7 @@ description: "Ship the smallest correct change, then prove it runs."
 license: MIT
 metadata:
   author: stx
-  version: "0.4.0"
+  version: "0.5.0"
   family: craft-skills
 ---
 

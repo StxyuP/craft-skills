@@ -36,36 +36,24 @@ that spans code, UI, and docs can move between them without re-learning the lang
 
 ## Install
 
+Three commands, one per host layout. Every host reads the same `SKILL.md` directories, so install is
+a copy — no installer, no transaction log, nothing to uninstall.
+
 ### Hermes Agent
 
-`scripts/install.ps1` (Windows) and `scripts/install.sh` (Linux/macOS) link each skill into the
-Hermes skills directory. They repoint a link that points somewhere else, back up a real directory
-instead of deleting it, and support a dry run:
-
-```powershell
-.\scripts\install.ps1 -DryRun        # print the plan
-.\scripts\install.ps1                # link, repoint, or back up and link
-.\scripts\install.ps1 -Uninstall     # remove the links, restore backups
+```bash
+cp -r skills/* "$HOME/AppData/Local/hermes/skills/"     # Windows
+cp -r skills/* "$HOME/.hermes/skills/"                  # Linux/macOS
 ```
+
+A symlink works too, if you would rather `git pull` than copy again:
 
 ```bash
-./scripts/install.sh --dry-run
-./scripts/install.sh
-./scripts/install.sh --uninstall
+ln -s "$PWD/skills/code-craft" "$HOME/.hermes/skills/code-craft"
 ```
 
-Both installers default to `$HOME/AppData/Local/hermes/skills`; pass the directory explicitly
-(`./scripts/install.sh /path/to/skills`) on any other layout. `install.sh` needs a filesystem that
-supports symlinks — on Windows that means `install.ps1` with junctions.
-
-Uninstall only removes a link it can prove is ours: one that resolves inside this repository, or one
-recorded in `_craft-skills-install.tsv`. A `code-craft` owned by another tool stays put, and the run
-says `keep code-craft (link points elsewhere: <target>)`. When an install repointed a link, uninstall
-puts the previous target back instead of deleting the name.
-
-git-bash users get junctions from `install.ps1`, not copies: `ln -s` in MSYS copies the directory
-unless `MSYS=winsymlinks:nativestrict` is set, and `install.sh` refuses to run there rather than
-leave a copy that drifts.
+On Windows use a junction (`New-Item -ItemType Junction`) rather than `ln -s`: MSYS copies the
+directory unless `MSYS=winsymlinks:nativestrict` is set.
 
 ### Claude Code
 
@@ -101,8 +89,7 @@ docs/PROVENANCE.md              measured originality, method, reproduce
 docs/SMOKE-RESULTS.md           end-to-end runs and what they fixed
 scripts/check.py                quality gate: frontmatter, structure, links, overlap
 scripts/test_gate.py            proves the gate fails on each break it claims to catch
-scripts/provenance.py           originality report (n-gram containment, longest runs)
-scripts/install.ps1 / .sh       install into a Hermes skills directory
+skills/visual-craft/scripts/    the plain-vs-rich checker and its tests
 CHANGELOG.md                    what changed, by version
 ```
 
@@ -111,7 +98,8 @@ CHANGELOG.md                    what changed, by version
 ```bash
 python scripts/check.py                          # structure, links, frontmatter
 python scripts/check.py --corpus /path/to/upstream/skills   # + originality
-python scripts/test_gate.py                      # 27 tests: each break is caught
+python scripts/test_gate.py                      # 32 tests: each break is caught
+python skills/visual-craft/scripts/visual_check.py page.html  # PLAIN or RICH
 ```
 
 The gate parses frontmatter with PyYAML (a strict fallback parser runs where PyYAML is absent) and
@@ -123,9 +111,9 @@ pipe counts, every reference pointed to from its SKILL.md, every local Markdown 
 disk, every required skill present under `skills/`, and 8-gram overlap against an upstream corpus
 (fails above 5% per file).
 
-CI runs the gate and its tests on Ubuntu and Windows, then exercises both installers: link,
-idempotent rerun, repoint a stale link, dry run, uninstall leaving the repo untouched, a link owned by
-another tool surviving uninstall, and a repointed link being restored to its previous target.
+CI runs the gate and its tests on Ubuntu and Windows, then checks that the visual checker separates
+`docs/examples/rich.html` from `docs/examples/plain.html`. A page that regresses to one hue and a white
+field fails the build.
 
 ## Lineage
 

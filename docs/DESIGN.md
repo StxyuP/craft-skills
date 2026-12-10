@@ -23,7 +23,9 @@ craft.
   compose when a task spans code + UI + docs.
 - Original prose. Mechanisms are absorbed from the best public skills; text is rewritten in our own
   structure and voice, with lineage credited.
-- Ships as a repo a stranger can install in three commands.
+- Ships as a repo a stranger can install with one `cp`. No installer, no release pipeline, no
+  measurement scripts kept alive after their one use — every file in the repo either teaches a
+  procedure or fails a build.
 
 ## Non-goals
 
@@ -125,6 +127,8 @@ craft-skills/
 - Rewriting 31 files in one pass can flatten the hard-won local detail. Mitigation: mine the existing
   references explicitly, and keep a `docs/LINEAGE.md` note for anything dropped.
 - The family names all end in `-craft`; the two renamed hubs are installed fresh, and the previous hub directories are archived with a backup.
+- Tooling that serves one question (an originality report, an install transaction) is deleted once the
+  answer is recorded. Keeping it costs more attention than it saves.
 - Publishing personal voice DNA is out of scope; the repo teaches voice capture, not one person's voice.
 
 ## Rollout

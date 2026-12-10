@@ -4,7 +4,7 @@ description: "Write prose that sounds human and keeps its facts."
 license: MIT
 metadata:
   author: stx
-  version: "0.4.0"
+  version: "0.5.0"
   family: craft-skills
 ---
 

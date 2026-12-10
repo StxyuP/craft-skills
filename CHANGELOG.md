@@ -7,6 +7,31 @@ change without notice in a minor version, but a reference file is never removed 
 in `metadata.version`, and the gate fails when the two disagree, so a release cannot ship with a
 skill claiming a different version than the tag.
 
+## 0.5.0 — 2026-12-10
+
+Deleted 956 lines of machinery that produced nothing a reader of the skills can use. The repo is now
+four skill directories, a gate, and the checker that proves a page is not plain.
+
+### Removed
+
+- **`scripts/install.sh` and `scripts/install.ps1`** (561 lines, with the CI job that drove them to
+  239 more). They resolved a stale link, parked it, restored a backup, and refused to run under MSYS.
+  All of it existed to place four directories where `cp -r skills/* <dir>` places them. The install
+  section is now three commands and a note about junctions.
+- **`.github/workflows/release.yml`** (70 lines). Tagged releases are `git tag` plus a source archive;
+  a pipeline that packages four folders was infrastructure pretending to be a product.
+- **`scripts/provenance.py`** (135 lines). It answered one question — how much text overlaps upstream
+  — and the answer is recorded in `docs/PROVENANCE.md` with the method in four lines. A measurement
+  kept in the repo after its one use is a file that has to keep passing the gate.
+- **The `installer` CI job.** `check.yml` went from 239 lines to 39: one matrix, one gate, one
+  proof that the two example pages land on opposite verdicts.
+
+### Why
+
+The ratio was wrong. 956 lines of plumbing against 4,535 lines of procedure, and the plumbing was
+tested harder than the prose. The gate stays because it caught two real breaks this release; the
+installers go because `cp` does not have failure modes worth 800 lines of test.
+
 ## 0.4.0 — 2026-12-10
 
 `visual-craft` can now prove a page is not plain, and `code-craft` carries the portable-shell

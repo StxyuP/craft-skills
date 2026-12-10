@@ -28,11 +28,10 @@ longest-run check (API import lines are functional, not creative expression).
   writing-for-agents, writing-beats), `DietrichGebert/ponytail` (ponytail, ponytail-review),
   `gemini-frontend-design`, and the `powerpoint` skill.
 
-Reproduce:
-
-```bash
-python scripts/provenance.py --corpus /path/to/upstream/skills
-```
+Reproduce with any n-gram containment tool: tokenize to lowercase words, count matched n-grams over
+the corpus above, and report the longest common contiguous run per file. The measurement script
+(`scripts/provenance.py`) was removed in 0.5.0 as one-shot analysis — the numbers it produced are
+recorded below, and the method is four lines, so it does not need a maintained file in the repo.
 
 ## What the remaining matches are
 
