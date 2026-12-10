@@ -14,6 +14,7 @@ differs. No upstream file is copied; the overlap gate in `scripts/check.py` enfo
 | Stop-the-line debugging, reproduce → localize → root cause | `obra/superpowers → systematic-debugging` | MIT | Added the 3-strike hypothesis-class switch, the caller grep, and the quoted RED→GREEN gate. |
 | Implement from versioned official docs, never from memory | `addyosmani/agent-skills → source-driven-development` | MIT | Kept the fetch discipline; added the BAD/GOOD fetch examples and the conflict-surfacing rule. |
 | Playwright recon-then-action, server lifecycle helper, networkidle pitfall | `anthropics/skills → webapp-testing` | Apache-2.0 | Kept the decision tree; added evidence capture, assertions, and the report format. |
+| Security checklist: secrets, input, injection, authn/authz, XSS/CSRF, rate limits, data exposure, dependencies | `affaan-m/everything-claude-code → security-review` | MIT | Rewritten as a trust-boundary procedure with negative tests and a threat note; framework examples replaced by surface rules. |
 | Scout/Critic roles and boundary-condition QA | Local `scout-critic`, `qa-boundary-deep-dive` | MIT | Merged into one red-team procedure with a four-quadrant boundary matrix and a no-invention rule. |
 
 ## deck-craft
@@ -23,6 +24,7 @@ differs. No upstream file is copied; the overlap gate in `scripts/check.py` enfo
 | One message per slide, pyramid structure, sizing by use, 1.5–2 min per live slide | `anthropics/skills → pptx` | Apache-2.0 | Kept the rules; added the title-as-claim test, the titles-only read, and the pre-read vs live split. |
 | Slide hierarchy, type, color, chart form, archetypes | Local `slide-design-mastery` | MIT (ours) | Rewritten as a design reference with chart-form decision rules and projection-safe sizes. |
 | Build pipelines and gotchas (python-pptx, pptxgenjs, sldIdLst editing) | `anthropics/skills → pptx`, local `powerpoint` | Apache-2.0 / MIT | Consolidated into one build reference; python-pptx detail is delegated to the `powerpoint` skill. |
+| Image-per-slide pipeline for visual-first decks | `bytedance/deer-flow → ppt-generation` | MIT | Added as a branch with explicit trade-offs: no editability, no accessibility, text baked in. |
 | Claim audit against ground truth | Local `audit-presentation-deck` | MIT (ours) | Rewritten around a claim table and recomputation. |
 | Rendered visual QA and baseline diff | Local `deck-visual-qa`, `visual-qa`, `compare-screenshots`, `visual-taste-gate` | MIT (ours) | Merged into a two-stage gate with a defect report. |
 

@@ -122,7 +122,7 @@ craft-skills/
 
 ## Risks
 
-- Rewriting 27 files in one pass can flatten the hard-won local detail. Mitigation: mine the existing
+- Rewriting 28 files in one pass can flatten the hard-won local detail. Mitigation: mine the existing
   references explicitly, and keep a `docs/LINEAGE.md` note for anything dropped.
 - The family names all end in `-craft`; the two renamed hubs are installed fresh, and the previous hub directories are archived with a backup.
 - Publishing personal voice DNA is out of scope; the repo teaches voice capture, not one person's voice.

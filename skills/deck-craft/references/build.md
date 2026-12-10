@@ -17,6 +17,7 @@ Use when an approved slide plan has to become a .pptx, a PDF, or an edit to a de
 | Editable .pptx, Python present | python-pptx — hand off to a python-pptx skill when the host ships one (`office-docs` in Hermes, `powerpoint` in some libraries) | native shapes, tables, notes; no JS toolchain |
 | Editable .pptx, geometry-heavy, native charts | pptxgenjs | inches as numbers, one script rebuilds the deck |
 | Pixel-exact layout, print, web fonts, no editing needed | HTML → PDF via Playwright | CSS does the layout; the output is not editable |
+| Visual fidelity matters more than editability | one generated image per slide, composed full-bleed into .pptx | text is baked in; no editing, no accessibility, larger files |
 | A deck that already exists with brand masters | unpack, edit XML, repack | keeps theme, layouts, and notes intact |
 
 Check the toolchain before writing a line. On a bare Windows host this is the difference between a
@@ -27,6 +28,19 @@ python -c "import pptx; print(pptx.__version__)"
 node -e "require('pptxgenjs')"
 which soffice pdftoppm
 ```
+
+### Image-per-slide branch
+
+Use when the deck is a visual artifact (launch, portfolio, keynote) and nobody will edit it.
+
+1. Lock the narrative, then write one prompt per slide: palette, composition, and whether text is
+   baked into the image or left blank for a text box.
+2. Generate one 16:9 image at a time; reject any image whose text is garbled or whose style drifts
+   from the first slide.
+3. Compose in python-pptx: one full-bleed picture per slide, speaker notes from the narrative.
+4. QA legibility at presentation size. Baked text cannot be restyled, so contrast and size are
+   decided in the image.
+5. State the trade-off in the handoff: not editable, not accessible, not searchable.
 
 If `soffice` and `pdftoppm` are both absent and PowerPoint is not installed, this machine cannot
 render a .pptx to images. Install LibreOffice, or build in HTML and print with Playwright.

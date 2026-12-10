@@ -27,6 +27,10 @@ available at https://www.apache.org/licenses/LICENSE-2.0.
   https://github.com/addyosmani/agent-skills
 - **DietrichGebert/ponytail** — the smallest-complete-change ladder. Copyright (c) 2026
   DietrichGebert. MIT. https://github.com/DietrichGebert/ponytail
+- **affaan-m/everything-claude-code** — `security-review`. Copyright (c) 2026 Affaan Mustafa. MIT.
+  https://github.com/affaan-m/everything-claude-code
+- **bytedance/deer-flow** — `ppt-generation`. Copyright (c) 2025 Bytedance Ltd. and/or its affiliates;
+  Copyright (c) 2025-2026 DeerFlow Authors. MIT. https://github.com/bytedance/deer-flow
 
 ## Notes
 

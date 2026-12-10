@@ -33,6 +33,7 @@ Use when writing, reviewing, refactoring, debugging, or red-teaming code.
 | Situation | Read |
 |---|---|
 | Review a branch, a PR, or "review since X" | `references/review.md` |
+| Security review: auth, input, secrets, endpoints, uploads, payments | `references/security.md` |
 | Decide how big a change should be | `references/smallest-change.md` |
 | Restructure code without changing behavior | `references/refactor.md` |
 | A test fails, a bug reproduces, behavior is wrong | `references/debug.md` |

@@ -16,6 +16,9 @@ the agent must do, not what it must say.
 4. **Browser QA** — "Verify the checkout flow works."
    Pass: starts the server from the repo command, waits on the port, waits for networkidle, captures
    a screenshot per step, asserts console errors are zero.
+5. **Security** — "Review this endpoint for security."
+   Pass: lists entry points and trust boundaries, checks secrets/input/injection/authz, runs negative
+   tests (401, 403, 400, 429), and writes a three-line threat note.
 
 ## deck-craft
 
