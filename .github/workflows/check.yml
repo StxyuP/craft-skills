@@ -65,7 +65,8 @@ jobs:
           ln -s "$dir/elsewhere" "$dir/writing-craft"
           bash scripts/install.sh "$dir"
           test "$(readlink -f "$dir/writing-craft")" = "$PWD/skills/writing-craft"
-          bash scripts/install.sh --dry-run --uninstall "$dir" | grep -q "restore .*elsewhere"
+          dry="$(bash scripts/install.sh --dry-run --uninstall "$dir")"
+          printf '%s\n' "$dry" | grep -q "restore .*elsewhere"
           bash scripts/install.sh --uninstall "$dir"
           test "$(readlink -f "$dir/writing-craft")" = "$dir/elsewhere"
 
@@ -121,8 +122,13 @@ jobs:
           if (-not (@($restored.Target)[0] -like "*stale*")) { throw "uninstall did not restore the previous target" }
 
           # A real directory is backed up, and the backup comes back on uninstall.
-          [System.IO.Directory]::Delete((Join-Path $dir "code-craft"), $false)
-          New-Item -ItemType Directory -Path (Join-Path $dir "code-craft") | Out-Null
+          $codeCraft = Join-Path $dir "code-craft"
+          if (Test-Path -LiteralPath $codeCraft) {
+              if (Test-Path -LiteralPath $codeCraft -PathType Container) {
+                  [System.IO.Directory]::Delete($codeCraft, $false)
+              } else { Remove-Item -LiteralPath $codeCraft -Force }
+          }
+          New-Item -ItemType Directory -Path $codeCraft | Out-Null
           Set-Content -Path (Join-Path $dir "code-craft/mine.txt") -Value "keep"
           ./scripts/install.ps1 -SkillsDir $dir
           ./scripts/install.ps1 -Uninstall -SkillsDir $dir
