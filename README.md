@@ -58,6 +58,11 @@ Both installers default to `$HOME/AppData/Local/hermes/skills`; pass the directo
 (`./scripts/install.sh /path/to/skills`) on any other layout. `install.sh` needs a filesystem that
 supports symlinks — on Windows that means `install.ps1` with junctions.
 
+Uninstall only removes a link it can prove is ours: one that resolves inside this repository, or one
+recorded in `_craft-skills-install.tsv`. A `code-craft` owned by another tool stays put, and the run
+says `keep code-craft (link points elsewhere: <target>)`. When an install repointed a link, uninstall
+puts the previous target back instead of deleting the name.
+
 git-bash users get junctions from `install.ps1`, not copies: `ln -s` in MSYS copies the directory
 unless `MSYS=winsymlinks:nativestrict` is set, and `install.sh` refuses to run there rather than
 leave a copy that drifts.
@@ -106,18 +111,21 @@ CHANGELOG.md                    what changed, by version
 ```bash
 python scripts/check.py                          # structure, links, frontmatter
 python scripts/check.py --corpus /path/to/upstream/skills   # + originality
-python scripts/test_gate.py                      # 21 tests: each break is caught
+python scripts/test_gate.py                      # 27 tests: each break is caught
 ```
 
-The gate parses frontmatter with PyYAML (a strict fallback parser runs where PyYAML is absent),
-then checks: name matches the file or directory, description caps (60 chars for SKILL.md, 90 for a
-reference), `license: MIT`, `metadata.author: stx`, unknown keys, size caps, a `## Verification`
-section per file, banned phrases outside code fences, table rows with consistent pipe counts, every
-reference pointed to from its SKILL.md, every local Markdown link resolving on disk, and 8-gram
-overlap against an upstream corpus (fails above 5% per file).
+The gate parses frontmatter with PyYAML (a strict fallback parser runs where PyYAML is absent) and
+rejects duplicate keys rather than silently keeping the last value, then checks: name matches the
+file or directory, description caps (60 chars for SKILL.md, 90 for a reference), `license: MIT`,
+`metadata.author: stx`, `metadata.version` equal to `VERSION`, unknown keys, size caps, a
+`## Verification` section per file, banned phrases outside code fences, table rows with consistent
+pipe counts, every reference pointed to from its SKILL.md, every local Markdown link resolving on
+disk, every required skill present under `skills/`, and 8-gram overlap against an upstream corpus
+(fails above 5% per file).
 
 CI runs the gate and its tests on Ubuntu and Windows, then exercises both installers: link,
-idempotent rerun, repoint a stale link, dry run, and uninstall leaving the repo untouched.
+idempotent rerun, repoint a stale link, dry run, uninstall leaving the repo untouched, a link owned by
+another tool surviving uninstall, and a repointed link being restored to its previous target.
 
 ## Lineage
 

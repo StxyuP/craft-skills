@@ -46,17 +46,20 @@ order and do not go back up unless a later gate exposes a structural hole.
 
 ## Gate 2 — Rhythm
 
-- In any paragraph of four or more sentences, at least one sentence runs under 10 words and at
-  least one runs over 20. A paragraph where every sentence sits within 20% of the mean length gets
-  rewritten.
+- In any paragraph of four or more sentences, at least one sentence is short and at least one is
+  long. Thai does not put spaces between words, so count characters, not tokens: short is under 40
+  characters, long is over 90. A paragraph where every sentence sits within 20% of the mean length
+  gets rewritten.
 - No three consecutive sentences with the same shape: same subject-first order, same connector
   opening, or same clause count. Break the third one, not the first two.
 - `ที่` chain: three `ที่` in one sentence means two sentences. `จน` chain: two `จน` clauses stacked
   means split, and keep a single `จน` that carries cause and effect (`เย็นจนปวดร้าว`).
-- Particles: the budget lives in the mode table below; this gate owns the two invariants. Never one
-  particle per sentence. One particle per paragraph — `นะ`, `น้า`, `เนอะ`, `อ่ะ`, `ปะ`, `จ้ะ` each
-  carry a different stance, so two in one paragraph reads as two speakers. A particle on every line
-  is a costume, not a voice.
+- Particles: the block budget lives in the mode table below; this gate owns two invariants. Never
+  two particles in one sentence — `นะ`, `น้า`, `เนอะ`, `อ่ะ`, `ปะ`, `จ้ะ` each carry a different
+  stance, so two in one breath reads as two speakers. Never a particle on every line: that is a
+  costume, not a voice. Where the table allows more than one per block (caption 1–2, chat 2–4), the
+  extras cluster at the end of the block, and a block the table treats as one unit counts as one
+  paragraph even when it holds two lines.
 - Pronoun consistency: choose one pair for the whole piece (`เรา/คุณ`, `ฉัน/คุณ`, `เค้า/เธอ`,
   `กู/มึง`) and hold it. Switching pair mid-piece reads as two authors.
 - Drop the subject when the reader already knows it. Thai tolerates zero anaphora; a repeated
@@ -97,11 +100,15 @@ order and do not go back up unless a later gate exposes a structural hole.
 
 | Mode | Sentence length | Paragraph | Particles (this column is the budget) | Ends on |
 |---|---|---|---|---|
-| Article | 8–25 words, mixed | 2–5 sentences, one idea | 0–1 per paragraph | the last fact |
-| Caption | 4–14 words | 1–3 lines; line breaks carry the beat | 1–2 per caption | an image or a flat statement |
-| Essay | 10–30 words, one long sentence per paragraph | 3–6 sentences | 0–1 per paragraph | the last concrete image |
-| Fiction | 3–40 words; action short, description long | 1–4 lines on a phone | 0 outside dialogue | a status change, never a lesson |
-| Chat | 2–12 words | 1–2 lines | 2–4 per message, clustered at the end | the answer, no preamble |
+| Article | 32–100 characters, mixed | 2–5 sentences, one idea | 0–1 per paragraph | the last fact |
+| Caption | 16–56 characters | 1–3 lines; line breaks carry the beat | 1–2 per caption | an image or a flat statement |
+| Essay | 40–120 characters, one long sentence per paragraph | 3–6 sentences | 0–1 per paragraph | the last concrete image |
+| Fiction | 12–160 characters; action short, description long | 1–4 lines on a phone | 0 outside dialogue | a status change, never a lesson |
+| Chat | 8–48 characters | 1–2 lines | 2–4 per message, clustered at the end | the answer, no preamble |
+
+The unit is characters because Thai has no spaces between words: no counter, human or machine, can
+agree on where a Thai word ends, so a word budget cannot be checked. Roughly four characters per
+word, if a writer needs the English figure.
 
 Every particle count carries its unit, because `1–2` alone does not say whether a three-line caption
 gets two particles in total or two per line.

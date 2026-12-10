@@ -2,11 +2,13 @@
 """Quality gate for the craft-skills repository.
 
 Checks every SKILL.md and reference for:
-  - frontmatter parsed by a real YAML parser (PyYAML; strict fallback when absent)
+  - frontmatter parsed by a real YAML parser (PyYAML; strict fallback when absent),
+    with duplicate keys rejected instead of silently keeping the last value
   - name matching the file or directory it describes
   - description caps (SKILL.md <= 60 chars for the host index, reference <= 90)
   - license MIT and metadata.author `stx`
   - unknown frontmatter keys
+  - every skill in SKILL_NAMES present as skills/<name>/SKILL.md
   - size caps (SKILL.md <= 200 lines, reference <= 260 lines)
   - a Verification section
   - banned filler phrases outside code fences
@@ -64,6 +66,16 @@ OVERLAP_LIMIT = 0.05
 SKILL_DESC_CAP = 60
 REF_DESC_CAP = 90
 AUTHOR = "stx"
+VERSION_FILE = ROOT / "VERSION"
+
+
+def repo_version() -> str | None:
+    """The single version number for the bundle, from the VERSION file."""
+    if not VERSION_FILE.exists():
+        return None
+    return VERSION_FILE.read_text(encoding="utf-8").strip() or None
+
+
 ALLOWED_KEYS = {
     "name",
     "description",
@@ -80,6 +92,44 @@ ALLOWED_KEYS = {
 }
 ALLOWED_META = {"author", "version", "family", "category", "tags", "related_skills"}
 SKILL_NAMES = ("code-craft", "deck-craft", "visual-craft", "writing-craft")
+
+if yaml is not None:
+    _ConstructorError = yaml.constructor.ConstructorError
+
+    class StrictLoader(yaml.SafeLoader):
+        """SafeLoader that refuses duplicate mapping keys.
+
+        PyYAML keeps the last value silently, so `author: stx` written twice passes
+        any check that only reads the parsed dict. A duplicated key is a typo that
+        changes meaning, so the gate treats it as a parse error.
+        """
+
+    def _construct_mapping(loader, node, deep=False):
+        loader.flatten_mapping(node)
+        mapping: dict = {}
+        first_line: dict = {}
+        for key_node, value_node in node.value:
+            key = loader.construct_object(key_node, deep=deep)
+            if key in mapping:
+                raise _ConstructorError(
+                    "while constructing a mapping",
+                    node.start_mark,
+                    f"duplicate key `{key}` (first on line {first_line[key]})",
+                    key_node.start_mark,
+                )
+            # start_mark counts from the first line of the frontmatter block; the
+            # block begins on file line 2, after the opening `---`.
+            first_line[key] = key_node.start_mark.line + 2
+            mapping[key] = loader.construct_object(value_node, deep=deep)
+        return mapping
+
+    StrictLoader.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_mapping
+    )
+else:
+    StrictLoader = None
+    _ConstructorError = Exception
+
 
 
 def _scalar(value: str):
@@ -110,7 +160,10 @@ def _strict_parse(raw: str) -> tuple[dict, list[str]]:
             if not sep:
                 errors.append(f"line {line_no}: expected `key: value`")
                 continue
-            data[current][key.strip()] = _scalar(value)
+            key = line.strip().partition(":")[0].strip()
+            if key in data[current]:
+                errors.append(f"line {line_no + 1}: duplicate key `{key}` under `{current}`")
+            data[current][key] = _scalar(value)
             continue
         key, sep, value = line.partition(":")
         if not sep:
@@ -136,10 +189,11 @@ def parse_frontmatter(text: str) -> tuple[dict, list[str]]:
     if yaml is None:
         return _strict_parse(raw)
     try:
-        data = yaml.safe_load(raw)
+        data = yaml.load(raw, Loader=StrictLoader) if StrictLoader else yaml.safe_load(raw)
     except yaml.YAMLError as exc:
-        first = str(exc).splitlines()[0] if str(exc) else exc.__class__.__name__
-        return {}, [f"frontmatter is not valid YAML: {first}"]
+        problem = getattr(exc, "problem", None)
+        detail = problem or (str(exc).splitlines()[0] if str(exc) else exc.__class__.__name__)
+        return {}, [f"frontmatter is not valid YAML: {detail}"]
     if not isinstance(data, dict):
         return {}, ["frontmatter is not a mapping"]
     return data, []
@@ -178,6 +232,13 @@ def metadata_problems(data: dict, path: Path, rel: str) -> list[str]:
             problems.append(f"{rel}: metadata.author is `{author}`, expected `{AUTHOR}`")
         for key in sorted(set(meta) - ALLOWED_META):
             problems.append(f"{rel}: unknown metadata key `{key}`")
+        if is_skill:
+            expected_version = repo_version()
+            version = meta.get("version")
+            if expected_version and str(version) != expected_version:
+                problems.append(
+                    f"{rel}: metadata.version is `{version}`, VERSION says `{expected_version}`"
+                )
 
     for key in sorted(set(data) - ALLOWED_KEYS):
         problems.append(f"{rel}: unknown frontmatter key `{key}`")
@@ -332,6 +393,23 @@ def link_problems() -> list[str]:
     return problems
 
 
+def required_skill_problems() -> list[str]:
+    """Every skill in SKILL_NAMES exists as skills/<name>/SKILL.md, and VERSION exists.
+
+    reference_problems() walks directories that exist, so deleting a skill removed it
+    from the gate instead of failing it: the four-skill family was assumed, never
+    checked. README mentions are not enough — a mention survives a deleted directory.
+    """
+    problems: list[str] = []
+    if repo_version() is None:
+        problems.append("VERSION: file is missing or empty")
+    for name in SKILL_NAMES:
+        skill_md = SKILLS / name / "SKILL.md"
+        if not skill_md.exists():
+            problems.append(f"skills/{name}/SKILL.md: required skill is missing")
+    return problems
+
+
 def readme_problems() -> list[str]:
     """README must name every skill in the family."""
     readme = ROOT / "README.md"
@@ -364,6 +442,7 @@ def main() -> int:
     for path in files:
         all_problems.extend(check_file(path, corpus))
     all_problems.extend(reference_problems())
+    all_problems.extend(required_skill_problems())
     all_problems.extend(link_problems())
     all_problems.extend(readme_problems())
 

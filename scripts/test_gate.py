@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHECK = ROOT / "scripts" / "check.py"
 SKILLS = ("code-craft", "deck-craft", "visual-craft", "writing-craft")
-COPY = ("skills", "README.md", "docs", "LICENSE", "LICENSES", "THIRD_PARTY_NOTICES.md")
+COPY = ("skills", "README.md", "docs", "LICENSE", "LICENSES", "THIRD_PARTY_NOTICES.md", "VERSION")
 
 
 def make_repo(tmp: Path) -> Path:
@@ -197,6 +197,37 @@ class GateTests(unittest.TestCase):
         text = path.read_text(encoding="utf-8")
         path.write_text(text + "\nfiller\n" * 300, encoding="utf-8")
         self.assert_fires("lines (cap 260)")
+
+    def test_missing_skill_directory_fails(self) -> None:
+        """A deleted skill used to disappear from the gate instead of failing it."""
+        shutil.rmtree(self.repo / "skills" / "writing-craft")
+        self.assert_fires("skills/writing-craft/SKILL.md: required skill is missing")
+
+    def test_duplicate_yaml_key_fails(self) -> None:
+        """Same value twice is still a duplicate; PyYAML keeps the last silently."""
+        path = self.repo / "skills" / "deck-craft" / "SKILL.md"
+        rewrite(path, r"^  author: stx$", "  author: stx\n  author: stx")
+        self.assert_fires("duplicate key `author`")
+
+    def test_duplicate_yaml_key_fails_without_pyyaml(self) -> None:
+        path = self.repo / "skills" / "deck-craft" / "SKILL.md"
+        rewrite(path, r"^  author: stx$", "  author: stx\n  author: stx")
+        self.assert_fires("duplicate key `author`", no_yaml=True)
+
+    def test_duplicate_key_with_another_value_fails(self) -> None:
+        path = self.repo / "skills" / "code-craft" / "SKILL.md"
+        rewrite(path, r"^  author: stx$", "  author: stx\n  author: intruder")
+        self.assert_fires("duplicate key `author`")
+
+    def test_version_drift_fails(self) -> None:
+        path = self.repo / "skills" / "visual-craft" / "SKILL.md"
+        current = (self.repo / "VERSION").read_text(encoding="utf-8").strip()
+        rewrite(path, r'^  version: ".*"$', '  version: "9.9.9"')
+        self.assert_fires(f"VERSION says `{current}`")
+
+    def test_missing_version_file_fails(self) -> None:
+        (self.repo / "VERSION").unlink()
+        self.assert_fires("VERSION: file is missing or empty")
 
 
 if __name__ == "__main__":

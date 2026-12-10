@@ -27,6 +27,38 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 skills_dir="${skills_dir:-$HOME/AppData/Local/hermes/skills}"
 stamp="$(date +%Y%m%d-%H%M%S)"
 names="code-craft deck-craft visual-craft writing-craft"
+manifest="$skills_dir/_craft-skills-install.tsv"
+
+# Ownership is two independent signals: the link resolves inside this repo, or the
+# manifest records this link pointing at this target. Uninstall removes a link only
+# when one of them holds, so a code-craft owned by another system survives.
+owned_by_repo() {
+  case "${1:-}" in
+    "$repo"|"$repo"/*) return 0 ;;
+  esac
+  return 1
+}
+
+manifest_get() {  # name field(2=link 3=target 4=previous)
+  [ -f "$manifest" ] || return 0
+  awk -F'\t' -v n="$1" -v f="$2" '!/^#/ && $1==n {v=$f} END {if (v!="") print v}' "$manifest"
+}
+
+manifest_put() {  # name link target previous
+  local tmp="$manifest.tmp.$$"
+  { [ -f "$manifest" ] && awk -F'\t' -v n="$1" '!/^#/ && $1 != n' "$manifest"; } > "$tmp"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$stamp" >> "$tmp"
+  { echo "# craft-skills install manifest v1"; sort "$tmp"; } > "$manifest"
+  rm -f "$tmp"
+}
+
+manifest_drop() {  # name
+  [ -f "$manifest" ] || return 0
+  local tmp="$manifest.tmp.$$"
+  awk -F'\t' -v n="$1" '!/^#/ && $1 != n' "$manifest" > "$tmp"
+  { echo "# craft-skills install manifest v1"; sort "$tmp"; } > "$manifest"
+  rm -f "$tmp"
+}
 
 # git-bash `ln -s` copies the directory unless winsymlinks is native; a copy is
 # not a link, so the install would drift. Point Windows users at install.ps1.
@@ -56,6 +88,21 @@ link_target() {
   esac
 }
 
+# Create a symlink without ever leaving the destination missing: build it at a
+# temporary name first, then rename over the old one. `ln` then `mv` fails safely —
+# if `ln` cannot run (Windows without developer mode, a read-only mount), the
+# existing link is still there and the caller can report a clean error.
+link_atomically() {  # target link
+  local target="$1" link="$2" tmp="$2.craft-new.$$"
+  rm -f "$tmp"
+  if ! ln -s "$target" "$tmp" 2>/dev/null; then
+    rm -f "$tmp"
+    return 1
+  fi
+  mv -f "$tmp" "$link" 2>/dev/null || { rm -f "$tmp"; return 1; }
+  return 0
+}
+
 failed=0
 for name in $names; do
   target="$repo/skills/$name"
@@ -70,11 +117,35 @@ for name in $names; do
       echo "keep    $name (real directory, not ours)"
       continue
     fi
+    current="$(link_target "$link")"
+    recorded="$(manifest_get "$name" 3)"
+    if ! owned_by_repo "$current" && [ "${recorded:-}" != "${current:-}" ]; then
+      echo "keep    $name (link points elsewhere: ${current:-unknown})"
+      continue
+    fi
     if [ "$dry_run" = 1 ]; then
-      echo "would remove link $name"
+      previous="$(manifest_get "$name" 4)"
+      if [ -n "${previous:-}" ] && [ -e "$previous" ]; then
+        echo "would remove link $name, then restore ${previous} (target before install)"
+      else
+        echo "would remove link $name (${current:-unknown})"
+      fi
+      continue
+    fi
+    previous="$(manifest_get "$name" 4)"
+    if [ -n "${previous:-}" ] && [ -e "$previous" ]; then
+      if link_atomically "$previous" "$link"; then
+        manifest_drop "$name"
+        echo "restore $name <- $previous (target before install)"
+        continue
+      fi
+      # The old link is still in place: report, keep the manifest, change nothing.
+      echo "error   $name (cannot restore $previous; left as ${current:-unknown})" >&2
+      failed=1
       continue
     fi
     rm "$link"
+    manifest_drop "$name"
     backup="$(ls -1d "$skills_dir/_backup_${name}-"* 2>/dev/null | sort | tail -1 || true)"
     if [ -n "${backup:-}" ]; then
       mv "$backup" "$link"
@@ -91,18 +162,19 @@ for name in $names; do
     continue
   fi
 
+  previous=""
   if [ -L "$link" ]; then
     current="$(link_target "$link")"
     if [ "$current" = "$target" ]; then
       echo "ok      $name (already linked)"
+      manifest_put "$name" "$link" "$target" "$(manifest_get "$name" 4)"
       continue
     fi
     if [ "$dry_run" = 1 ]; then
       echo "would repoint $name (${current:-unknown} -> $target)"
       continue
     fi
-    rm "$link"
-    echo "repoint $name (was ${current:-unknown})"
+    previous="$current"
   elif [ -e "$link" ]; then
     backup="$skills_dir/_backup_${name}-${stamp}"
     if [ "$dry_run" = 1 ]; then
@@ -118,10 +190,13 @@ for name in $names; do
     continue
   fi
 
-  if ! ln -s "$target" "$link"; then
-    echo "error   $name (cannot create symlink at $link)" >&2
+  if ! link_atomically "$target" "$link"; then
+    echo "error   $name (cannot create symlink at $link; previous state kept)" >&2
     failed=1
     continue
+  fi
+  if [ -n "$previous" ]; then
+    echo "repoint $name (was ${previous:-unknown})"
   fi
   check="$(link_target "$link")"
   if [ "$check" != "$target" ]; then
@@ -129,6 +204,7 @@ for name in $names; do
     failed=1
     continue
   fi
+  manifest_put "$name" "$link" "$target" "$previous"
   echo "link    $name -> $target"
 done
 

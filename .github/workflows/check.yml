@@ -51,8 +51,33 @@ jobs:
           ln -s "$dir/elsewhere" "$dir/deck-craft"
           bash scripts/install.sh "$dir"
           test "$(readlink -f "$dir/deck-craft")" = "$PWD/skills/deck-craft"
+
+          # A link that belongs to someone else must survive uninstall untouched.
+          mkdir -p "$dir/foreign-skill"
+          rm "$dir/visual-craft"
+          ln -s "$dir/foreign-skill" "$dir/visual-craft"
           bash scripts/install.sh --uninstall "$dir"
-          test ! -e "$dir/code-craft" && test ! -L "$dir/code-craft"
+          test -L "$dir/visual-craft"
+          test "$(readlink -f "$dir/visual-craft")" = "$dir/foreign-skill"
+          rm "$dir/visual-craft"
+
+          # A repointed link must be restored to its previous target on uninstall.
+          ln -s "$dir/elsewhere" "$dir/writing-craft"
+          bash scripts/install.sh "$dir"
+          test "$(readlink -f "$dir/writing-craft")" = "$PWD/skills/writing-craft"
+          bash scripts/install.sh --dry-run --uninstall "$dir" | grep -q "restore .*elsewhere"
+          bash scripts/install.sh --uninstall "$dir"
+          test "$(readlink -f "$dir/writing-craft")" = "$dir/elsewhere"
+
+          # A real directory is backed up, and the backup comes back on uninstall.
+          rm "$dir/code-craft"
+          mkdir -p "$dir/code-craft"
+          echo keep > "$dir/code-craft/mine.txt"
+          bash scripts/install.sh "$dir"
+          test "$(readlink -f "$dir/code-craft")" = "$PWD/skills/code-craft"
+          bash scripts/install.sh --uninstall "$dir"
+          test -f "$dir/code-craft/mine.txt"
+          test ! -L "$dir/code-craft"
       - name: Test install.ps1
         if: runner.os == 'Windows'
         shell: pwsh
@@ -78,3 +103,27 @@ jobs:
           ./scripts/install.ps1 -Uninstall -SkillsDir $dir
           if (Test-Path (Join-Path $dir "code-craft")) { throw "uninstall left the link" }
           if (-not (Test-Path "skills/code-craft/SKILL.md")) { throw "uninstall damaged the repo" }
+
+          # A junction owned by someone else must survive uninstall untouched.
+          $foreign = Join-Path $env:RUNNER_TEMP "foreign-skill"
+          New-Item -ItemType Directory -Path $foreign -Force | Out-Null
+          New-Item -ItemType Junction -Path (Join-Path $dir "visual-craft") -Target $foreign | Out-Null
+          ./scripts/install.ps1 -Uninstall -SkillsDir $dir
+          $kept = Get-Item (Join-Path $dir "visual-craft") -Force
+          if (-not (@($kept.Target)[0] -like "*foreign-skill*")) { throw "uninstall removed a foreign link" }
+          [System.IO.Directory]::Delete((Join-Path $dir "visual-craft"), $false)
+
+          # A repointed junction is restored to its previous target on uninstall.
+          New-Item -ItemType Junction -Path (Join-Path $dir "writing-craft") -Target $stale | Out-Null
+          ./scripts/install.ps1 -SkillsDir $dir
+          ./scripts/install.ps1 -Uninstall -SkillsDir $dir
+          $restored = Get-Item (Join-Path $dir "writing-craft") -Force
+          if (-not (@($restored.Target)[0] -like "*stale*")) { throw "uninstall did not restore the previous target" }
+
+          # A real directory is backed up, and the backup comes back on uninstall.
+          [System.IO.Directory]::Delete((Join-Path $dir "code-craft"), $false)
+          New-Item -ItemType Directory -Path (Join-Path $dir "code-craft") | Out-Null
+          Set-Content -Path (Join-Path $dir "code-craft/mine.txt") -Value "keep"
+          ./scripts/install.ps1 -SkillsDir $dir
+          ./scripts/install.ps1 -Uninstall -SkillsDir $dir
+          if (-not (Test-Path (Join-Path $dir "code-craft/mine.txt"))) { throw "backup was not restored" }

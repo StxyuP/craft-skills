@@ -3,6 +3,49 @@
 All notable changes to craft-skills. Versions follow semantic versioning: a skill's procedure can
 change without notice in a minor version, but a reference file is never removed without a major one.
 
+`VERSION` at the repo root is the single source of truth. Every `SKILL.md` carries the same number
+in `metadata.version`, and the gate fails when the two disagree, so a release cannot ship with a
+skill claiming a different version than the tag.
+
+## 0.2.0 — 2026-12-10
+
+Installer safety, gate completeness, and one version number.
+
+### Installers
+
+- **Uninstall checks ownership before removing anything.** A link is ours when it resolves inside
+  this repository or when the manifest records this link pointing at that target. A `code-craft`
+  junction owned by another tool now survives `--uninstall` with a `keep` line naming its target.
+- **Replacing a link is atomic.** The new link is created beside the destination and verified
+  before the old name is swapped, so a failure — Windows without developer mode, a read-only mount —
+  leaves the previous link in place instead of deleting it. Both scripts report
+  `previous state kept` and exit non-zero.
+- **An install manifest** (`_craft-skills-install.tsv`) records link, target, the target that was
+  there before, and a timestamp. Uninstall restores the pre-install target when one was recorded,
+  then falls back to the newest `_backup_*` directory. `--dry-run --uninstall` prints the restore
+  it would perform.
+- PowerShell writes the manifest as UTF-8 without a BOM; `Set-Content -Encoding UTF8` on 5.1 writes
+  one, and bash then reads it as part of the first field.
+
+### Quality gate
+
+- **A deleted skill fails the gate.** `reference_problems()` walked the directories that existed, so
+  removing `skills/writing-craft/` made the gate check 25 files and pass. `required_skill_problems()`
+  asserts each name in `SKILL_NAMES` exists and that `VERSION` is present.
+- **Duplicate YAML keys fail.** `yaml.safe_load` keeps the last value silently, so `author: stx`
+  written twice passed every check that reads the parsed dict. A `StrictLoader` raises on the second
+  occurrence, and the fallback parser now checks nested keys too.
+- **Version drift fails.** `metadata.version` must equal `VERSION`.
+- 27 tests, up from 21.
+
+### Writing
+
+- `humanize-th.md` particle invariants are now sentence-level and line-level (`never two in one
+  sentence`, `never one on every line`); the per-block budget belongs to the Modes table alone, so a
+  one-paragraph caption allowed 1–2 particles no longer contradicts a gate that allowed one.
+- Thai sentence length is measured in **characters**, not words: Thai does not delimit words with
+  spaces, so a word budget cannot be counted by a writer or a tool. The English file keeps words.
+
 ## 0.1.0 — 2026-12-10
 
 First tagged release. Four skills, 31 files, no dependency tree.
