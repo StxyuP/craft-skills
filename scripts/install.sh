@@ -104,7 +104,14 @@ link_atomically() {  # target link
   # leave the name empty on failure and make the rollback ambiguous.
   if [ -e "$link" ] && [ ! -L "$link" ]; then return 1; fi
 
-  rm -f "$tmp" 2>/dev/null || true
+  # A stale staging name must be a link. `ln -s` into a leftover real directory
+  # creates the link *inside* it, and the following `mv` would then move that
+  # directory onto the skill name — silently installing the wrong thing.
+  if [ -L "$tmp" ]; then
+    rm -f "$tmp" 2>/dev/null || true
+  elif [ -e "$tmp" ]; then
+    return 1
+  fi
   if ! ln -s "$target" "$tmp" 2>/dev/null; then
     rm -f "$tmp" 2>/dev/null || true
     return 1
