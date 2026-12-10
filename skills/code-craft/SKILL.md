@@ -40,6 +40,7 @@ Use when writing, reviewing, refactoring, debugging, or red-teaming code.
 | Verify a web UI or web app for real | `references/browser-qa.md` |
 | Implement against a library or API in a version you have not used | `references/source-truth.md` |
 | Attack a change, hunt edge cases, red-team a rule or SOP | `references/red-team.md` |
+| Write an installer or CI job that must behave on Linux, macOS and Windows | `references/portable-shell.md` |
 
 Load one reference. Loading four at once dilutes the procedure.
 
