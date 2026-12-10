@@ -88,30 +88,55 @@ link_target() {
   esac
 }
 
-# Create a symlink without ever leaving the destination missing: build it at a
-# temporary name first, then rename over the old one. `ln` then `mv` fails safely —
-# if `ln` cannot run (Windows without developer mode, a read-only mount), the
-# existing link is still there and the caller can report a clean error.
+# Replace whatever is at $link with a symlink to $target, or leave the previous
+# state exactly as it was. Returns 0 on success, 1 on failure.
+#
+# The old name is *parked* beside the destination, never deleted first: a failed
+# swap renames it back, so there is never a moment when the skill name is empty
+# and nothing to return to. Parking also removes the need for `mv -T`, which is
+# GNU-only — with the destination name absent, `mv` is a plain rename everywhere,
+# including macOS.
 link_atomically() {  # target link
-  local target="$1" link="$2" tmp="$2.craft-new.$$"
-  rm -f "$tmp"
+  local target="$1" link="$2"
+  local tmp="$link.craft-new" parked="$link.craft-old"
+
+  # A real directory or file is the caller's to back up: parking it here would
+  # leave the name empty on failure and make the rollback ambiguous.
+  if [ -e "$link" ] && [ ! -L "$link" ]; then return 1; fi
+
+  rm -f "$tmp" 2>/dev/null || true
   if ! ln -s "$target" "$tmp" 2>/dev/null; then
-    rm -f "$tmp"
+    rm -f "$tmp" 2>/dev/null || true
     return 1
   fi
-  # `mv tmp link` where link is a symlink to a directory moves tmp *inside* that
-  # directory. -T (GNU, BSD) makes mv replace the link itself; where -T is absent,
-  # fall back to unlink-then-rename, which is a much smaller window than the old
-  # delete-first flow but still not atomic.
-  if mv -T "$tmp" "$link" 2>/dev/null; then
-    return 0
+
+  local parked_ok=0
+  if [ -L "$link" ]; then
+    # A stale parked name from an interrupted run must be a link or empty. A real
+    # directory there would swallow the link: `mv link parked` moves it *inside*.
+    if [ -L "$parked" ]; then
+      rm -f "$parked" 2>/dev/null || rm -rf "$parked" 2>/dev/null || true
+    elif [ -e "$parked" ]; then
+      rm -f "$tmp" 2>/dev/null || true
+      return 1
+    fi
+    if ! mv "$link" "$parked" 2>/dev/null; then
+      rm -f "$tmp" 2>/dev/null || true
+      return 1
+    fi
+    parked_ok=1
   fi
-  if [ -e "$link" ] || [ -L "$link" ]; then rm -f "$link"; fi
-  if mv "$tmp" "$link" 2>/dev/null; then
-    return 0
+
+  if ! mv "$tmp" "$link" 2>/dev/null; then
+    rm -f "$tmp" 2>/dev/null || true
+    if [ "$parked_ok" = 1 ]; then mv "$parked" "$link" 2>/dev/null || true; fi
+    return 1
   fi
-  rm -f "$tmp"
-  return 1
+
+  if [ "$parked_ok" = 1 ]; then
+    rm -f "$parked" 2>/dev/null || rm -rf "$parked" 2>/dev/null || true
+  fi
+  return 0
 }
 
 failed=0
@@ -136,18 +161,28 @@ for name in $names; do
     fi
     if [ "$dry_run" = 1 ]; then
       previous="$(manifest_get "$name" 4)"
-      if [ -n "${previous:-}" ] && [ -e "$previous" ]; then
-        echo "would remove link $name, then restore ${previous} (target before install)"
+      if [ -n "${previous:-}" ]; then
+        if [ -e "$previous" ]; then
+          echo "would remove link $name, then restore ${previous} (target before install)"
+        else
+          echo "would remove link $name, then restore ${previous} (target before install, now missing)"
+        fi
       else
         echo "would remove link $name (${current:-unknown})"
       fi
       continue
     fi
     previous="$(manifest_get "$name" 4)"
-    if [ -n "${previous:-}" ] && [ -e "$previous" ]; then
+    if [ -n "${previous:-}" ]; then
+      # Restore the link the way it was even when its target is gone: a dangling
+      # link is the state the user had, and deleting it would lose that fact.
       if link_atomically "$previous" "$link"; then
         manifest_drop "$name"
-        echo "restore $name <- $previous (target before install)"
+        if [ -e "$previous" ]; then
+          echo "restore $name <- $previous (target before install)"
+        else
+          echo "restore $name <- $previous (target before install, now missing)"
+        fi
         continue
       fi
       # The old link is still in place: report, keep the manifest, change nothing.
@@ -155,7 +190,7 @@ for name in $names; do
       failed=1
       continue
     fi
-    rm "$link"
+    rm -f "$link"
     manifest_drop "$name"
     backup="$(ls -1d "$skills_dir/_backup_${name}-"* 2>/dev/null | sort | tail -1 || true)"
     if [ -n "${backup:-}" ]; then
@@ -174,6 +209,13 @@ for name in $names; do
   fi
 
   previous=""
+  backed_up=""
+  # A run interrupted between parking and swapping leaves the name empty and the
+  # old link beside it: put it back before deciding anything.
+  if [ -L "$link.craft-old" ] && [ ! -e "$link" ] && [ ! -L "$link" ]; then
+    mv "$link.craft-old" "$link" 2>/dev/null || true
+  fi
+
   if [ -L "$link" ]; then
     current="$(link_target "$link")"
     if [ "$current" = "$target" ]; then
@@ -192,7 +234,12 @@ for name in $names; do
       echo "would back up $name -> $backup, then link"
       continue
     fi
-    mv "$link" "$backup"
+    if ! mv "$link" "$backup"; then
+      echo "error   $name (cannot move $link aside; nothing changed)" >&2
+      failed=1
+      continue
+    fi
+    backed_up="$backup"
     echo "backup  $name -> $backup"
   fi
 
@@ -202,7 +249,19 @@ for name in $names; do
   fi
 
   if ! link_atomically "$target" "$link"; then
-    echo "error   $name (cannot create symlink at $link; previous state kept)" >&2
+    # Put the original directory back: leaving it parked under _backup_* while
+    # reporting "previous state kept" would be a lie the user only finds later.
+    if [ -n "$backed_up" ]; then
+      if mv "$backed_up" "$link" 2>/dev/null; then
+        echo "error   $name (cannot create symlink at $link; original directory restored)" >&2
+      else
+        echo "error   $name (cannot create symlink at $link; original directory left at $backed_up)" >&2
+      fi
+    elif [ -L "$link" ]; then
+      echo "error   $name (cannot create symlink at $link; previous link kept)" >&2
+    else
+      echo "error   $name (cannot create symlink at $link; previous link parked at $link.craft-old)" >&2
+    fi
     failed=1
     continue
   fi

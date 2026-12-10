@@ -26,7 +26,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -58,6 +60,7 @@ BANNED = [
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 TOKEN_RE = re.compile(r"[a-z0-9']+")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+?)(?:\s+\"[^\"]*\")?\)")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 REF_LINK_RE = re.compile(r"references/([\w.\-]+\.md)")
 FENCE_RE = re.compile(r"^```.*?^```", re.S | re.M)
 
@@ -419,6 +422,104 @@ def readme_problems() -> list[str]:
     return [f"README.md: does not mention `{name}`" for name in SKILL_NAMES if name not in text]
 
 
+def anchor_problems() -> list[str]:
+    """A local link with a `#fragment` must point at a heading that exists.
+
+    `link_problems()` checks only the file part, so `README.md#install-script`
+    survives after the `## Install script` heading is renamed or removed — the
+    link still resolves, it just lands nowhere.
+    """
+    problems: list[str] = []
+    headings_cache: dict[Path, set[str]] = {}
+
+    def slugs(path: Path) -> set[str]:
+        if path not in headings_cache:
+            found: set[str] = set()
+            seen: dict[str, int] = {}
+            text = FENCE_RE.sub("", path.read_text(encoding="utf-8"))
+            for line in text.splitlines():
+                m = HEADING_RE.match(line)
+                if not m:
+                    continue
+                raw = m.group(2).strip()
+                raw = re.sub(r"`|\*|_|\[|\]|\(|\)", "", raw).lower()
+                slug = re.sub(r"[^\w\s-]", "", raw).strip().replace(" ", "-")
+                # GitHub disambiguates repeated headings with -1, -2, ...
+                if slug in seen:
+                    seen[slug] += 1
+                    slug = f"{slug}-{seen[slug] - 1}"
+                else:
+                    seen[slug] = 0
+                found.add(slug)
+            headings_cache[path] = found
+        return headings_cache[path]
+
+    for md in sorted(ROOT.rglob("*.md")):
+        if ".git" in md.parts:
+            continue
+        text = FENCE_RE.sub("", md.read_text(encoding="utf-8"))
+        rel = md.relative_to(ROOT).as_posix()
+        for m in LINK_RE.finditer(text):
+            target = m.group(1).strip()
+            if "#" not in target or target.startswith(("http://", "https://", "mailto:", "tel:")):
+                continue
+            path_part, fragment = target.split("#", 1)
+            if not fragment or path_part.startswith(("data:", "/")):
+                continue
+            # A bare `#anchor` points at a heading in the same file.
+            dest = md if not path_part else md.parent / path_part
+            if dest.suffix.lower() != ".md" or not dest.exists():
+                continue
+            if fragment.lower() not in slugs(dest):
+                where = path_part or rel
+                problems.append(f"{rel}: anchor `#{fragment}` has no heading in `{where}`")
+    return problems
+
+
+def head_tags() -> list[str] | None:
+    """Tags pointing at HEAD, or None when that cannot be determined.
+
+    A tag push in CI carries the tag in GITHUB_REF, which is exact and needs no
+    subprocess; otherwise ask git. None means "unknown", never "no tags", so a
+    host where git cannot run does not silently disable the check on a real tag.
+    """
+    ref = os.environ.get("GITHUB_REF", "")
+    if ref.startswith("refs/tags/"):
+        return [ref[len("refs/tags/"):]]
+    try:
+        out = subprocess.run(
+            ["git", "tag", "--points-at", "HEAD"],
+            cwd=ROOT, capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0:
+        return None
+    return [t.strip() for t in out.stdout.splitlines() if t.strip()]
+
+
+def tag_problems() -> list[str]:
+    """When HEAD is tagged `v<version>`, VERSION must be that version.
+
+    The gate already compares VERSION with each skill's metadata.version, but
+    nothing tied the number to the tag a release was cut from, so `v0.3.0` could
+    be tagged on a tree that still says 0.2.0.
+    """
+    version = repo_version()
+    if version is None:
+        return []
+    tags = head_tags()
+    if not tags:
+        return []
+    problems: list[str] = []
+    for tag in tags:
+        if not tag.startswith("v"):
+            continue
+        if tag[1:] != version:
+            problems.append(f"VERSION: `{version}` but HEAD is tagged `{tag}`")
+    return problems
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", type=Path, help="directory of upstream markdown to compare against")
@@ -444,6 +545,8 @@ def main() -> int:
     all_problems.extend(reference_problems())
     all_problems.extend(required_skill_problems())
     all_problems.extend(link_problems())
+    all_problems.extend(anchor_problems())
+    all_problems.extend(tag_problems())
     all_problems.extend(readme_problems())
 
     report = {

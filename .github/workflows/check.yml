@@ -3,6 +3,9 @@ name: check
 on:
   push:
     branches: [main]
+    # A tag push runs the same gate with GITHUB_REF=refs/tags/..., which is what
+    # makes the VERSION-vs-tag check fire on the one commit it matters for.
+    tags: ["v*"]
   pull_request:
 
 jobs:
@@ -31,26 +34,34 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # macOS runs the same bash installer: it is the only host that proves the
+        # swap does not depend on GNU `mv -T`.
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Test install.sh
-        if: runner.os == 'Linux'
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
           dir="$(mktemp -d)"
+          repo="$PWD"
+          # Portable stand-in for `readlink -f`, which BSD readlink lacks.
+          resolve() { (cd "$1" 2>/dev/null && pwd -P) || true; }
+
           bash scripts/install.sh "$dir"
           test -L "$dir/code-craft"
-          test "$(readlink -f "$dir/code-craft")" = "$PWD/skills/code-craft"
+          test "$(resolve "$dir/code-craft")" = "$repo/skills/code-craft"
           bash scripts/install.sh "$dir"
           bash scripts/install.sh --dry-run "$dir"
+
+          # Repointing a link that belongs to something else.
           mkdir -p "$dir/elsewhere"
           rm -f "$dir/deck-craft"
           ln -s "$dir/elsewhere" "$dir/deck-craft"
           bash scripts/install.sh "$dir"
-          test "$(readlink -f "$dir/deck-craft")" = "$PWD/skills/deck-craft"
+          test "$(resolve "$dir/deck-craft")" = "$repo/skills/deck-craft"
 
           # A link that belongs to someone else must survive uninstall untouched.
           mkdir -p "$dir/foreign-skill"
@@ -58,24 +69,78 @@ jobs:
           ln -s "$dir/foreign-skill" "$dir/visual-craft"
           bash scripts/install.sh --uninstall "$dir"
           test -L "$dir/visual-craft"
-          test "$(readlink -f "$dir/visual-craft")" = "$dir/foreign-skill"
+          test "$(resolve "$dir/visual-craft")" = "$dir/foreign-skill"
           rm -f "$dir/visual-craft"
 
           # A repointed link must be restored to its previous target on uninstall.
-          ln -s "$dir/elsewhere" "$dir/writing-craft"
+          mkdir -p "$dir/prev-home"
+          ln -s "$dir/prev-home" "$dir/writing-craft"
           bash scripts/install.sh "$dir"
-          test "$(readlink -f "$dir/writing-craft")" = "$PWD/skills/writing-craft"
+          test "$(resolve "$dir/writing-craft")" = "$repo/skills/writing-craft"
           dry="$(bash scripts/install.sh --dry-run --uninstall "$dir")"
-          printf '%s\n' "$dry" | grep -q "restore .*elsewhere"
+          printf '%s\n' "$dry" | grep -q "restore .*prev-home"
           bash scripts/install.sh --uninstall "$dir"
-          test "$(readlink -f "$dir/writing-craft")" = "$dir/elsewhere"
+          test "$(resolve "$dir/writing-craft")" = "$dir/prev-home"
+          rm -f "$dir/writing-craft"
 
-          # A real directory is backed up, and the backup comes back on uninstall.
-          rm -rf "$dir/code-craft"
+          # F-02: the previous target is gone, but the link the user had is still
+          # the state to restore — a dangling link is not the same as no link.
+          mkdir -p "$dir/vanishing"
+          ln -s "$dir/vanishing" "$dir/deck-craft"
+          bash scripts/install.sh "$dir"
+          rmdir "$dir/vanishing"
+          bash scripts/install.sh --uninstall "$dir"
+          test -L "$dir/deck-craft"
+          test "$(readlink "$dir/deck-craft")" = "$dir/vanishing"
+          rm -f "$dir/deck-craft"
+
+          # F-04: a real directory is backed up; when the link cannot be created the
+          # directory must come back, not sit under _backup_* while the run claims
+          # the previous state was kept.
+          mkdir -p "$dir/code-craft"
+          echo keep > "$dir/code-craft/mine.txt"
+          mkdir -p "$dir/code-craft.craft-new"
+          echo blocker > "$dir/code-craft.craft-new/x"
+          if bash scripts/install.sh "$dir" 2>/dev/null; then
+            echo "install over a real directory was expected to fail"; exit 1
+          fi
+          test -f "$dir/code-craft/mine.txt"
+          test ! -L "$dir/code-craft"
+          rm -rf "$dir/code-craft.craft-new"
+          bash scripts/install.sh "$dir"
+          test "$(resolve "$dir/code-craft")" = "$repo/skills/code-craft"
+
+          # F-01: when the swap itself fails, the link that was there must still be
+          # there. code-craft is first repointed at something else so the run really
+          # has to replace a link, and only the move of the staged link fails.
+          rm -f "$dir/code-craft"
+          ln -s "$dir/prev-home" "$dir/code-craft"
+          mkdir -p "$dir/shim"
+          printf '#!/bin/sh\ncase "$1" in *craft-new*) exit 1;; esac\nexec /bin/mv "$@"\n' > "$dir/shim/mv"
+          chmod +x "$dir/shim/mv"
+          if PATH="$dir/shim:$PATH" bash scripts/install.sh "$dir" 2>/dev/null; then
+            echo "install was expected to fail with a blocked swap"; exit 1
+          fi
+          test -L "$dir/code-craft"
+          test "$(resolve "$dir/code-craft")" = "$dir/prev-home"
+          test ! -e "$dir/code-craft.craft-old"
+          rm -rf "$dir/shim"
+          rm -f "$dir/code-craft"
+
+          # A run killed between parking and swapping leaves the old link beside an
+          # empty name; the next run must put it back rather than start over.
+          rm -f "$dir/deck-craft"
+          ln -s "$dir/prev-home" "$dir/deck-craft.craft-old"
+          bash scripts/install.sh "$dir"
+          test "$(resolve "$dir/deck-craft")" = "$repo/skills/deck-craft"
+          test ! -e "$dir/deck-craft.craft-old"
+
+          # The backup comes back on uninstall.
+          rm -f "$dir/code-craft"
           mkdir -p "$dir/code-craft"
           echo keep > "$dir/code-craft/mine.txt"
           bash scripts/install.sh "$dir"
-          test "$(readlink -f "$dir/code-craft")" = "$PWD/skills/code-craft"
+          test "$(resolve "$dir/code-craft")" = "$repo/skills/code-craft"
           bash scripts/install.sh --uninstall "$dir"
           test -f "$dir/code-craft/mine.txt"
           test ! -L "$dir/code-craft"
@@ -133,3 +198,27 @@ jobs:
           ./scripts/install.ps1 -SkillsDir $dir
           ./scripts/install.ps1 -Uninstall -SkillsDir $dir
           if (-not (Test-Path (Join-Path $dir "code-craft/mine.txt"))) { throw "backup was not restored" }
+
+          # F-04: when the junction cannot be created the original directory must be
+          # back at its name, not parked under _backup_*.
+          $codeCraft = Join-Path $dir "code-craft"
+          if (Test-Path -LiteralPath $codeCraft) { Remove-Item -LiteralPath $codeCraft -Recurse -Force }
+          New-Item -ItemType Directory -Path $codeCraft | Out-Null
+          Set-Content -Path (Join-Path $codeCraft "mine.txt") -Value "keep"
+          New-Item -ItemType Directory -Path "$codeCraft.craft-new" | Out-Null
+          Set-Content -Path "$codeCraft.craft-new/blocker.txt" -Value "x"
+          ./scripts/install.ps1 -SkillsDir $dir 2>&1 | Out-Null
+          if (-not (Test-Path (Join-Path $codeCraft "mine.txt"))) { throw "F-04: directory was not restored after a failed link" }
+          if (Test-Path -LiteralPath $codeCraft -PathType Container) {
+              $it = Get-Item $codeCraft -Force
+              if ($it.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { throw "F-04: name is a link, not the original directory" }
+          }
+          Remove-Item -LiteralPath "$codeCraft.craft-new" -Recurse -Force
+
+          # A run killed between parking and swapping: the next run puts the old link back.
+          ./scripts/install.ps1 -SkillsDir $dir | Out-Null
+          [System.IO.Directory]::Delete((Join-Path $dir "deck-craft"), $false)
+          New-Item -ItemType Junction -Path (Join-Path $dir "deck-craft.craft-old") -Target $stale | Out-Null
+          ./scripts/install.ps1 -SkillsDir $dir | Out-Null
+          if (Test-Path -LiteralPath (Join-Path $dir "deck-craft.craft-old")) { throw "stale parked link was left behind" }
+          if (-not (Test-Path (Join-Path $dir "deck-craft/SKILL.md"))) { throw "deck-craft was not linked after recovery" }

@@ -48,24 +48,53 @@ function Remove-Link([string]$Path) {
     [System.IO.Directory]::Delete($Path, $false)
 }
 
+function Clear-Stale([string]$Path) {
+    # Clear a staging name left by an interrupted run. Directory::Delete never
+    # recurses, so a reparse point goes without touching its target and a real
+    # directory survives unless it is empty.
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if (-not $item) { return }
+    if ($item.PSIsContainer) {
+        [System.IO.Directory]::Delete($Path, $false)   # throws when non-empty: caller handles
+    } else {
+        [System.IO.File]::Delete($Path)
+    }
+}
+
 function New-LinkAtomically([string]$Target, [string]$Link) {
-    # Create the junction beside the destination, prove it resolves, and only then
-    # replace the old name. A failed New-Item leaves whatever was there untouched.
-    $tmp = "$Link.craft-new-$PID"
-    if (Test-Path -LiteralPath $tmp) { Remove-Link $tmp }
+    # Park the old name beside the destination instead of deleting it, so a failed
+    # swap can rename it back: there is never a moment when the name is empty and
+    # nothing to return to.
+    $tmp = "$Link.craft-new"
+    $parked = "$Link.craft-old"
+
+    # A real directory is the caller's to back up: parking it here would leave the
+    # name empty on failure and make the rollback ambiguous.
+    if ((Test-Path -LiteralPath $Link) -and -not (Test-IsLink $Link)) { return $false }
+
+    try { Clear-Stale $tmp } catch { return $false }
     try {
         New-Item -ItemType Junction -Path $tmp -Target $Target -ErrorAction Stop | Out-Null
     } catch {
         return $false
     }
     if ((Get-LinkTarget $tmp) -ne $Target) { Remove-Link $tmp; return $false }
-    if (Test-Path -LiteralPath $Link) { Remove-Link $Link }
+
+    $parkedOk = $false
+    if (Test-IsLink $Link) {
+        try { Clear-Stale $parked } catch { }
+        try { [System.IO.Directory]::Move($Link, $parked) } catch { Remove-Link $tmp; return $false }
+        $parkedOk = $true
+    }
+
     try {
         [System.IO.Directory]::Move($tmp, $Link)
     } catch {
         Remove-Link $tmp
+        if ($parkedOk) { try { [System.IO.Directory]::Move($parked, $Link) } catch { } }
         return $false
     }
+    if ($parkedOk) { Remove-Link $parked }
     return $true
 }
 
@@ -135,14 +164,23 @@ foreach ($name in $names) {
         }
         if ($DryRun) { Write-Host "would remove link $name ($current)"; continue }
         $previous = Get-ManifestField $name 4
-        if ($previous -and (Test-Path -LiteralPath $previous)) {
-            if (-not (New-LinkAtomically $previous $link)) {
-                Write-Host "error   $name (cannot restore $previous; left as $current)"
-                $failed++
+        if ($previous) {
+            if (Test-Path -LiteralPath $previous) {
+                if (-not (New-LinkAtomically $previous $link)) {
+                    Write-Host "error   $name (cannot restore $previous; left as $current)"
+                    $failed++
+                    continue
+                }
+                Remove-ManifestRow $name
+                Write-Host "restore $name <- $previous (target before install)"
                 continue
             }
+            # A junction cannot point at a missing target, so the previous state
+            # cannot be reproduced here. Say so instead of silently dropping it.
+            if ($DryRun) { Write-Host "would remove link $name (previous target $previous is gone; cannot restore a junction)"; continue }
+            Remove-Link $link
             Remove-ManifestRow $name
-            Write-Host "restore $name <- $previous (target before install)"
+            Write-Host "remove  $name (previous target $previous is gone; a junction cannot dangle)"
             continue
         }
         Remove-Link $link
@@ -164,6 +202,13 @@ foreach ($name in $names) {
     }
 
     $previous = ""
+    $backedUp = ""
+    # A run interrupted between parking and swapping leaves the name empty and the
+    # old link beside it: put it back before deciding anything.
+    if ((Test-IsLink "$link.craft-old") -and -not (Test-Path -LiteralPath $link) -and -not (Test-IsLink $link)) {
+        try { [System.IO.Directory]::Move("$link.craft-old", $link) } catch { }
+    }
+
     if ($isLink) {
         $current = Get-LinkTarget $link
         if ($current -eq $target) {
@@ -179,14 +224,34 @@ foreach ($name in $names) {
             Write-Host "would back up $name -> $backup, then link"
             continue
         }
-        Move-Item -LiteralPath $link -Destination $backup
+        try {
+            Move-Item -LiteralPath $link -Destination $backup -ErrorAction Stop
+        } catch {
+            Write-Host "error   $name (cannot move $link aside; nothing changed)"
+            $failed++
+            continue
+        }
+        $backedUp = $backup
         Write-Host "backup  $name -> $backup"
     }
 
     if ($DryRun) { Write-Host "would link $name -> $target"; continue }
 
     if (-not (New-LinkAtomically $target $link)) {
-        Write-Host "error   $name (cannot create junction at $link; previous state kept)"
+        # Put the original directory back: leaving it under _backup_* while saying
+        # "previous state kept" is a lie the user only discovers later.
+        if ($backedUp) {
+            try {
+                Move-Item -LiteralPath $backedUp -Destination $link -ErrorAction Stop
+                Write-Host "error   $name (cannot create junction at $link; original directory restored)"
+            } catch {
+                Write-Host "error   $name (cannot create junction at $link; original directory left at $backedUp)"
+            }
+        } elseif (Test-IsLink $link) {
+            Write-Host "error   $name (cannot create junction at $link; previous link kept)"
+        } else {
+            Write-Host "error   $name (cannot create junction at $link; previous link parked at $link.craft-old)"
+        }
         $failed++
         continue
     }

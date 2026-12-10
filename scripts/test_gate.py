@@ -11,6 +11,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -39,7 +40,11 @@ def make_repo(tmp: Path) -> Path:
     return repo
 
 
-def run_gate(repo: Path, *, no_yaml: bool = False) -> tuple[int, list[str]]:
+def run_gate(repo: Path, *, no_yaml: bool = False, env: dict | None = None) -> tuple[int, list[str]]:
+    child_env = dict(os.environ)
+    child_env.pop("GITHUB_REF", None)
+    if env:
+        child_env.update(env)
     if no_yaml:
         code = (
             "import sys, runpy; sys.modules['yaml'] = None; "
@@ -49,7 +54,7 @@ def run_gate(repo: Path, *, no_yaml: bool = False) -> tuple[int, list[str]]:
         cmd = [sys.executable, "-c", code]
     else:
         cmd = [sys.executable, str(repo / "scripts" / "check.py"), "--json"]
-    proc = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=120)
+    proc = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=120, env=child_env)
     try:
         report = json.loads(proc.stdout)
     except json.JSONDecodeError:
@@ -73,8 +78,8 @@ class GateTests(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def assert_fires(self, needle: str, *, no_yaml: bool = False) -> None:
-        code, problems = run_gate(self.repo, no_yaml=no_yaml)
+    def assert_fires(self, needle: str, *, no_yaml: bool = False, env: dict | None = None) -> None:
+        code, problems = run_gate(self.repo, no_yaml=no_yaml, env=env)
         self.assertEqual(code, 1, f"gate passed but should fail: {problems}")
         self.assertTrue(
             any(needle in p for p in problems),
@@ -228,6 +233,36 @@ class GateTests(unittest.TestCase):
     def test_missing_version_file_fails(self) -> None:
         (self.repo / "VERSION").unlink()
         self.assert_fires("VERSION: file is missing or empty")
+
+    def test_anchor_to_missing_heading_fails(self) -> None:
+        readme = self.repo / "README.md"
+        with readme.open("a", encoding="utf-8") as fh:
+            fh.write("\n[nowhere](#definitely-not-a-heading)\n")
+        self.assert_fires("anchor `#definitely-not-a-heading` has no heading")
+
+    def test_anchor_to_existing_heading_passes(self) -> None:
+        readme = self.repo / "README.md"
+        heading = next(
+            line.lstrip("#").strip() for line in readme.read_text(encoding="utf-8").splitlines()
+            if line.startswith("## ")
+        )
+        slug = re.sub(r"[^\w\s-]", "", heading.lower()).strip().replace(" ", "-")
+        with readme.open("a", encoding="utf-8") as fh:
+            fh.write(f"\n[top](#{slug})\n")
+        code, problems = run_gate(self.repo)
+        self.assertEqual(code, 0, problems)
+
+    def test_tag_mismatch_fails(self) -> None:
+        self.assert_fires("but HEAD is tagged `v9.9.9`", env={"GITHUB_REF": "refs/tags/v9.9.9"})
+
+    def test_tag_matching_version_passes(self) -> None:
+        version = (self.repo / "VERSION").read_text(encoding="utf-8").strip()
+        code, problems = run_gate(self.repo, env={"GITHUB_REF": f"refs/tags/v{version}"})
+        self.assertEqual(code, 0, problems)
+
+    def test_branch_ref_does_not_trigger_tag_gate(self) -> None:
+        code, problems = run_gate(self.repo, env={"GITHUB_REF": "refs/heads/main"})
+        self.assertEqual(code, 0, problems)
 
 
 if __name__ == "__main__":
