@@ -1,0 +1,65 @@
+---
+name: code-craft
+description: "Ship the smallest correct change, reviewed and verified by execution."
+license: MIT
+metadata:
+  author: stx
+  version: "3.0.0"
+  family: craft-skills
+---
+
+# code-craft
+
+Use when writing, reviewing, refactoring, debugging, or red-teaming code.
+
+## Operating contract
+
+1. **Read the source of truth before the derived artifact.** Open `src/**` and the tests that
+   exercise them. Never reason from a bundle, build output, generated file, or a docstring that
+   claims behavior.
+2. **Write the smallest complete change.** `references/smallest-change.md` decides scope: skip,
+   reuse, stdlib, installed dependency, one line, minimum code. Complete means every caller,
+   fixture, and test the change reaches is updated in the same pass.
+3. **Never cut the four load-bearing concerns:** validation at trust boundaries, error handling that
+   prevents data loss, security, accessibility. A "smaller" change that drops one is not smaller.
+4. **Verify by execution, not by claim.** Run the suite and one end-to-end smoke path. Quote the
+   command and its output. If you did not run it, write "not run".
+5. **One concern per commit.** A refactor never rides with a feature. Every slice reverts alone.
+6. **Report with coordinates.** Every finding names file and line, the observed value, and one or two
+   fixes. Three lines per finding, no essays.
+
+## Phase router
+
+| Situation | Read |
+|---|---|
+| Review a branch, a PR, or "review since X" | `references/review.md` |
+| Decide how big a change should be | `references/smallest-change.md` |
+| Restructure code without changing behavior | `references/refactor.md` |
+| A test fails, a bug reproduces, behavior is wrong | `references/debug.md` |
+| Verify a web UI or web app for real | `references/browser-qa.md` |
+| Implement against a library or API in a version you have not used | `references/source-truth.md` |
+| Attack a change, hunt edge cases, red-team a rule or SOP | `references/red-team.md` |
+
+Load one reference. Loading four at once dilutes the procedure.
+
+## Shared vocabulary
+
+- Evidence: `[verified]` ran it and saw the result · `[hypothesis]` reasoned, untested ·
+  `[not found]` looked and it is absent.
+- Severity: `BLOCKER` breaks correctness or data · `CONFLICT` two sources disagree · `DRIFT` works
+  but diverges from the stated design · `NOTE` worth knowing, not blocking.
+- Verdict on a plan or change: `GO` · `ITERATE` (named fixes, then re-review) · `RETHINK` (the
+  approach is wrong) · `KILL` (do not build).
+
+## Handoffs
+
+- Repository metrics (LOC, language mix, largest files): the `codebase-inspection` skill.
+- A spike is a throwaway probe to learn something; it is not a deliverable. Keep it labeled, and
+  rebuild anything that survives through this contract.
+- A multi-file cleanup too large for one pass: split by file, then review each slice here.
+
+## Verification
+
+- The command and its real output appear in the report, not a summary of them.
+- `git log --oneline` shows one commit per concern; each commit's diff reads alone.
+- Every `BLOCKER` and `CONFLICT` carries a `file:line` coordinate.
