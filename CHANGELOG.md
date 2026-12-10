@@ -7,6 +7,46 @@ change without notice in a minor version, but a reference file is never removed 
 in `metadata.version`, and the gate fails when the two disagree, so a release cannot ship with a
 skill claiming a different version than the tag.
 
+## 0.3.0 — 2026-12-10
+
+Installer transactions that can be rolled back, and a gate that can see a broken anchor or a
+mislabelled release.
+
+### Installers
+
+- **A failed swap no longer loses the skill name.** The old link is parked beside the destination
+  and renamed back when the replacement fails, instead of being deleted first. Previously a
+  `Directory.Move` failure on Windows, or any `mv` failure, left the name empty with nothing to
+  return to.
+- **A dangling link is restored as a dangling link.** Both installers used to skip the previous
+  target when it no longer existed, so uninstall dropped a link the user still had. Windows
+  junctions cannot point at a missing target, so `install.ps1` says that outright and removes the
+  link rather than silently pretending it restored something.
+- **No `mv -T`.** The flag is GNU-only, and macOS fell back to delete-then-rename. Parking the old
+  name makes the destination absent, so the swap is a plain rename on every platform, and the
+  macOS job in CI now proves it.
+- **A backed-up directory comes back when linking fails.** The message used to read "previous
+  state kept" while the directory sat under `_backup_*` and the name was empty.
+- **A stale staging name that is not a link is refused.** `ln -s` into a leftover real directory
+  creates the link inside it, and the following `mv` would move that directory onto the skill name.
+- **An interrupted run recovers.** A link parked beside an empty name by a killed process is put
+  back before the next run decides anything.
+
+### Quality gate
+
+- **Anchor validation.** A link with a `#fragment` must match a heading in the target file,
+  including bare same-file anchors. A renamed heading used to leave every link to it silently
+  landing nowhere.
+- **Tag validation.** On a tag push, `VERSION` must equal the tag. The value comes from
+  `GITHUB_REF`, so it needs no subprocess and behaves the same on every host.
+- Gate tests 27 → 32.
+
+### CI
+
+- The bash installer runs on macOS as well, with a portable `resolve()` instead of `readlink -f`.
+- Failure injection for a blocked swap and a blocked link creation, dangling-link restore, and
+  recovery of an interrupted run, on both installers.
+
 ## 0.2.0 — 2026-12-10
 
 Installer safety, gate completeness, and one version number.
