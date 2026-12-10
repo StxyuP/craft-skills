@@ -45,10 +45,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dir="$(mktemp -d)"
-          repo="$PWD"
           # Portable stand-in for `readlink -f`, which BSD readlink lacks.
           resolve() { (cd "$1" 2>/dev/null && pwd -P) || true; }
+          # Resolve the temp dir itself: on macOS mktemp returns /var/... while
+          # pwd -P returns /private/var/..., and the two never compare equal.
+          dir="$(resolve "$(mktemp -d)")"
+          repo="$(resolve "$PWD")"
 
           bash scripts/install.sh "$dir"
           test -L "$dir/code-craft"
@@ -74,6 +76,7 @@ jobs:
 
           # A repointed link must be restored to its previous target on uninstall.
           mkdir -p "$dir/prev-home"
+          rm -f "$dir/writing-craft"
           ln -s "$dir/prev-home" "$dir/writing-craft"
           bash scripts/install.sh "$dir"
           test "$(resolve "$dir/writing-craft")" = "$repo/skills/writing-craft"
@@ -85,7 +88,10 @@ jobs:
 
           # F-02: the previous target is gone, but the link the user had is still
           # the state to restore — a dangling link is not the same as no link.
+          # The name must be cleared first: `ln -s` into an existing link creates
+          # the link *inside* its target, and `mkdir -p` on a link creates nothing.
           mkdir -p "$dir/vanishing"
+          rm -f "$dir/deck-craft"
           ln -s "$dir/vanishing" "$dir/deck-craft"
           bash scripts/install.sh "$dir"
           rmdir "$dir/vanishing"
@@ -97,6 +103,7 @@ jobs:
           # F-04: a real directory is backed up; when the link cannot be created the
           # directory must come back, not sit under _backup_* while the run claims
           # the previous state was kept.
+          rm -f "$dir/code-craft"
           mkdir -p "$dir/code-craft"
           echo keep > "$dir/code-craft/mine.txt"
           mkdir -p "$dir/code-craft.craft-new"
