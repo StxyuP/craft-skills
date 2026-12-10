@@ -47,19 +47,19 @@ jobs:
           bash scripts/install.sh "$dir"
           bash scripts/install.sh --dry-run "$dir"
           mkdir -p "$dir/elsewhere"
-          rm "$dir/deck-craft"
+          rm -f "$dir/deck-craft"
           ln -s "$dir/elsewhere" "$dir/deck-craft"
           bash scripts/install.sh "$dir"
           test "$(readlink -f "$dir/deck-craft")" = "$PWD/skills/deck-craft"
 
           # A link that belongs to someone else must survive uninstall untouched.
           mkdir -p "$dir/foreign-skill"
-          rm "$dir/visual-craft"
+          rm -f "$dir/visual-craft"
           ln -s "$dir/foreign-skill" "$dir/visual-craft"
           bash scripts/install.sh --uninstall "$dir"
           test -L "$dir/visual-craft"
           test "$(readlink -f "$dir/visual-craft")" = "$dir/foreign-skill"
-          rm "$dir/visual-craft"
+          rm -f "$dir/visual-craft"
 
           # A repointed link must be restored to its previous target on uninstall.
           ln -s "$dir/elsewhere" "$dir/writing-craft"
@@ -71,7 +71,7 @@ jobs:
           test "$(readlink -f "$dir/writing-craft")" = "$dir/elsewhere"
 
           # A real directory is backed up, and the backup comes back on uninstall.
-          rm "$dir/code-craft"
+          rm -rf "$dir/code-craft"
           mkdir -p "$dir/code-craft"
           echo keep > "$dir/code-craft/mine.txt"
           bash scripts/install.sh "$dir"
