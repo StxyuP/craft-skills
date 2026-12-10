@@ -53,10 +53,10 @@ order and do not go back up unless a later gate exposes a structural hole.
   opening, or same clause count. Break the third one, not the first two.
 - `ที่` chain: three `ที่` in one sentence means two sentences. `จน` chain: two `จน` clauses stacked
   means split, and keep a single `จน` that carries cause and effect (`เย็นจนปวดร้าว`).
-- Particles: 0–1 per paragraph in an article or essay, 1–2 per caption, 2–4 per chat message. Never
-  one per sentence. A particle on every line is a costume, not a voice. The working set is `นะ`,
-  `น้า`, `เนอะ`, `อ่ะ`, `ปะ`, `จ้ะ`; each carries a different stance, so a paragraph uses one, not
-  three.
+- Particles: the budget lives in the mode table below; this gate owns the two invariants. Never one
+  particle per sentence. One particle per paragraph — `นะ`, `น้า`, `เนอะ`, `อ่ะ`, `ปะ`, `จ้ะ` each
+  carry a different stance, so two in one paragraph reads as two speakers. A particle on every line
+  is a costume, not a voice.
 - Pronoun consistency: choose one pair for the whole piece (`เรา/คุณ`, `ฉัน/คุณ`, `เค้า/เธอ`,
   `กู/มึง`) and hold it. Switching pair mid-piece reads as two authors.
 - Drop the subject when the reader already knows it. Thai tolerates zero anaphora; a repeated
@@ -95,13 +95,16 @@ order and do not go back up unless a later gate exposes a structural hole.
 
 ## Modes
 
-| Mode | Sentence length | Paragraph | Particles | Ends on |
+| Mode | Sentence length | Paragraph | Particles (this column is the budget) | Ends on |
 |---|---|---|---|---|
-| Article | 8–25 words, mixed | 2–5 sentences, one idea | 0–1 | the last fact |
-| Caption | 4–14 words | 1–3 lines; line breaks carry the beat | 1–2 | an image or a flat statement |
-| Essay | 10–30 words, one long sentence per paragraph | 3–6 sentences | 0–1 | the last concrete image |
-| Fiction | 3–40 words; action short, description long | 1–4 lines on a phone | only inside dialogue | a status change, never a lesson |
-| Chat | 2–12 words | 1–2 lines | 2–4 | the answer, no preamble |
+| Article | 8–25 words, mixed | 2–5 sentences, one idea | 0–1 per paragraph | the last fact |
+| Caption | 4–14 words | 1–3 lines; line breaks carry the beat | 1–2 per caption | an image or a flat statement |
+| Essay | 10–30 words, one long sentence per paragraph | 3–6 sentences | 0–1 per paragraph | the last concrete image |
+| Fiction | 3–40 words; action short, description long | 1–4 lines on a phone | 0 outside dialogue | a status change, never a lesson |
+| Chat | 2–12 words | 1–2 lines | 2–4 per message, clustered at the end | the answer, no preamble |
+
+Every particle count carries its unit, because `1–2` alone does not say whether a three-line caption
+gets two particles in total or two per line.
 
 Do not mix modes inside one piece. A caption built from essay sentences reads as a press release;
 an essay with chat particles reads as a reply.
@@ -152,4 +155,12 @@ Read the final text at speaking speed. Three failures, three fixes:
 - Every number, name, and date in the output appears in the source with the same value.
 - In every paragraph of four or more sentences, the longest sentence is at least twice the shortest.
 - Thai clause length (split on spaces, commas, periods): no clause over 120 characters; in any paragraph of four or more clauses, at least one under 40 and one over 80. Counting sentences by punctuation alone undercounts Thai.
+- Particles: count with a right-anchored pattern, because the particle set hides inside ordinary
+  words — `หน้าจอ` contains `น้า`, so an unanchored grep counts a screen as a particle:
+  `grep -oP '(นะ|น้า|เนอะ|อ่ะ|ปะ|จ้ะ)(?=[[:space:],.!?…]|ค่ะ|คะ|ครับ|$)' <output> | wc -l`
+  On macOS `grep` has no `-P`; use `perl -CSD -Mutf8 -ne 'print "$1\n" while /(นะ|น้า|เนอะ|อ่ะ|ปะ|จ้ะ)(?=[\s,.!?…]|ค่ะ|คะ|ครับ|$)/g'`
+  — both flags are required, or the pattern matches nothing.
+  The total is the budget check; distribution is read by eye. A paragraph holding two particles
+  fails, and so does any two consecutive sentences holding one each — the total can be in budget
+  while the spread is a costume.
 - Read aloud once: no line needs a second pass to parse.

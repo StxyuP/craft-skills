@@ -14,6 +14,8 @@ First tagged release. Four skills, 31 files, no dependency tree.
 - **deck-craft** — narrative, design, build, evidence audit, visual QA.
 - **visual-craft** — direction, tokens, build, audit, unslop, richness, motion, signature, copy.
 - **writing-craft** — voice capture, humanize (Thai and English), doc co-authoring, skill authoring.
+  `humanize-th.md` keeps every particle count in one table with its unit (`0–1 per paragraph`,
+  `2–4 per message`), and its counting command is right-anchored so `หน้าจอ` is not read as `น้า`.
 
 ### Quality gate
 
@@ -41,6 +43,6 @@ First tagged release. Four skills, 31 files, no dependency tree.
 
 ### Docs
 
-- `docs/SMOKE-RESULTS.md` records eight end-to-end runs, including the gate-hardening round and the
-  false positive the gate produced on `skill-authoring.md`.
+- `docs/SMOKE-RESULTS.md` records nine end-to-end runs, including the gate-hardening round, the
+  particle-rule round, and the false positives each produced.
 - `docs/HOUSE-STYLE.md` states the two description caps the gate now enforces.

@@ -121,6 +121,26 @@ what passed, what broke, and the fix that landed.
   `skill-authoring.md`, which teaches the naming convention with examples like `references/api.md`.
   Pointers are now validated in SKILL.md only.
 
+## 9. humanize-th — the particle rule, and the grep that lied
+
+- **Ran:** a claim that the particle rule contradicted the mode table. Compared `humanize-th.md:56`
+  with the Modes table at `:98–104`, then ran both candidate counting commands on Thai samples.
+- **Found (not a contradiction):** the two places agreed on every value — Article 0–1, Caption 1–2,
+  Essay 0–1, Chat 2–4. The real defects were that the table column carried no unit (`1–2` per
+  caption or per line?) and the numbers were restated in two places, so a future edit to one would
+  leave the other stale.
+- **Fixed:** the Modes table is now the only place a number lives, and every cell states its unit
+  (`0–1 per paragraph`, `2–4 per message, clustered at the end`). Gate 2 keeps only the two
+  invariants: never one particle per sentence, one particle per paragraph. The Verification section
+  gained a counting command.
+- **Found (false positive, twice):** `grep -oE 'นะ|น้า|…'` counts `หน้าจอ` as a particle, because
+  `น้า` sits inside the word — a writer following that check would delete a screen. A right-anchored
+  pattern fixes it: `(นะ|น้า|เนอะ|อ่ะ|ปะ|จ้ะ)(?=[[:space:],.!?…]|ค่ะ|คะ|ครับ|$)`. The macOS `perl`
+  fallback then returned 0 matches until `-Mutf8` was added next to `-CSD`; both flags are needed, and
+  the file now says so.
+- **Proof:** on a three-line sample the anchored grep reports `นะ` / `น้า` / `จ้ะ` and 0 for
+  `หน้าจอชำระเงิน`; `grep -P` and `perl -CSD -Mutf8` agree on 3.
+
 ## Gate after fixes
 
 ```bash
