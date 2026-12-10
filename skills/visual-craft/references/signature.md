@@ -86,6 +86,7 @@ visitor describes to a friend the next day.
 |---|---|
 | One signature | One technique per site, named in one sentence |
 | Subject tie | It expresses the product, not the trend reel |
+| Reading path | The signature never sits under the headline or body. Use a scrim or a side panel; if the scrim mutes the signature, move the signature instead of dimming it further |
 | Fallback | Reduced motion, no JS, mobile, and slow network all get a usable version |
 | Performance | 60fps on a mid-range phone; the signature never blocks LCP |
 | Access | Keyboard and touch paths exist; content is readable with the effect off |
@@ -112,6 +113,7 @@ visitor describes to a friend the next day.
 | "It looks like Awwwards" | That is a trend, not a signature. Adapt it to the subject or skip it. |
 | "We will add three signature effects" | None of them will be remembered. |
 | "The shader is the content" | If the shader fails, the page is empty. Content first. |
+| "The effect is behind the headline" | Move the effect or add a scrim. Never ship type that fights the signature. |
 | "Physics makes it playful" | On a mid-range phone it makes it unusable. Cap bodies and test. |
 | "Infinite canvas is innovative" | Without an index and keyboard panning, it is a maze. |
 | "Generative art is unique" | If it blocks LCP, it is a tax on every visitor. |
@@ -121,6 +123,10 @@ visitor describes to a friend the next day.
 ## Verification
 
 - The signature is describable in one sentence, and that sentence names the subject.
+- Sample the composited screenshot behind the headline and behind the accent word; contrast is
+  `4.5:1` for body and `3:1` for text at `24px` or larger. The page background is not the test.
+- If a visible grid overlays a dithered canvas, align the grid to a multiple of the dither cell, or
+  drop one of the two patterns.
 - Tested with reduced motion, JavaScript disabled, a 390px viewport, and a throttled network.
 - 60fps measured during the effect; LCP and CLS unaffected.
 - Keyboard and touch can reach everything the effect exposes.

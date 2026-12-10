@@ -84,6 +84,20 @@ what passed, what broke, and the fix that landed.
 - **Passed:** the sticky stack holds at its top offsets (110/130/150px); reduced motion disables
   animation and transition while keeping the content visible.
 
+## 7. visual-craft — signature pass
+
+- **Ran:** built a dithered thermal canvas (ordered Bayer 4×4, four inks) with a visible architectural
+  grid, tied to the cold-chain subject. Measured FPS, mobile overflow, reduced motion, and a no-JS
+  fallback.
+- **Passed:** 60fps (120 frames in 2s), no overflow at `390`, reduced motion renders one static frame
+  (0 animation frames), and the no-JS poster is fully readable.
+- **Found:** the headline sat over the hottest part of the dither and became unreadable. A left scrim
+  fixed it without killing the effect. The vision review also claimed the second headline line was
+  clipped; `scrollWidth === clientWidth` proved it was a false positive.
+- **Fixed:** `signature.md` now has a reading-path gate (never put the signature under the headline;
+  move it rather than dim it further) and a verification rule to sample contrast from the composited
+  screenshot, not the page background.
+
 ## Gate after fixes
 
 ```bash
