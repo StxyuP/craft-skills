@@ -98,11 +98,36 @@ what passed, what broke, and the fix that landed.
   move it rather than dim it further) and a verification rule to sample contrast from the composited
   screenshot, not the page background.
 
+## 8. gate hardening — what the gate could not see
+
+- **Ran:** an adversarial read of `scripts/check.py` and both installers against the files on disk,
+  then 21 tests in `scripts/test_gate.py`, each breaking exactly one thing in a temp copy of the repo.
+- **Found (gate):** the frontmatter parser was line-based, so a malformed block was silently accepted
+  and its keys misread — the docstring claimed a `metadata.author` check that did not exist in code.
+  Descriptions were capped at 90 chars while the Hermes skill index truncates at 60, so all four
+  SKILL.md descriptions were cut in the listing (66–79 chars).
+- **Found (installers):** `install.ps1` skipped any existing link without reading where it pointed, so
+  a link aimed at an old clone stayed broken; `install.sh` had the same gap and used `ln -sfn`, which
+  rewrites silently. Neither script had a dry run or a way to undo itself.
+- **Fixed:** frontmatter now goes through PyYAML with a strict fallback parser; the gate checks name,
+  description caps, license, author, unknown keys, reference pointers, orphan references, and local
+  Markdown links. Both installers repoint a stale link, back up a real directory under a timestamped
+  name, verify the junction target after creating it, and support `-DryRun`/`--dry-run` and
+  `-Uninstall`/`--uninstall`. `install.sh` refuses to run under MSYS without native symlinks, where
+  `ln -s` would copy the directory instead.
+- **Proof:** `python scripts/test_gate.py` → 21 tests, OK. Installer run on Windows: link, idempotent
+  rerun, repoint, dry run, backup, uninstall-restores-backup — all pass, repo intact after uninstall.
+- **False positive the gate itself produced:** scanning reference files for `references/*.md` flagged
+  `skill-authoring.md`, which teaches the naming convention with examples like `references/api.md`.
+  Pointers are now validated in SKILL.md only.
+
 ## Gate after fixes
 
 ```bash
 python scripts/check.py
 # checked 31 files, 0 problems
+python scripts/test_gate.py
+# Ran 21 tests — OK
 ```
 
 ## What this round proves

@@ -38,13 +38,29 @@ that spans code, UI, and docs can move between them without re-learning the lang
 
 ### Hermes Agent
 
-Copy or junction each skill directory into the Hermes skills directory:
+`scripts/install.ps1` (Windows) and `scripts/install.sh` (Linux/macOS) link each skill into the
+Hermes skills directory. They repoint a link that points somewhere else, back up a real directory
+instead of deleting it, and support a dry run:
+
+```powershell
+.\scripts\install.ps1 -DryRun        # print the plan
+.\scripts\install.ps1                # link, repoint, or back up and link
+.\scripts\install.ps1 -Uninstall     # remove the links, restore backups
+```
 
 ```bash
-for s in code-craft deck-craft visual-craft writing-craft; do
-  ln -s "$PWD/skills/$s" "$HOME/AppData/Local/hermes/skills/$s"   # Windows: mklink /J
-done
+./scripts/install.sh --dry-run
+./scripts/install.sh
+./scripts/install.sh --uninstall
 ```
+
+Both installers default to `$HOME/AppData/Local/hermes/skills`; pass the directory explicitly
+(`./scripts/install.sh /path/to/skills`) on any other layout. `install.sh` needs a filesystem that
+supports symlinks — on Windows that means `install.ps1` with junctions.
+
+git-bash users get junctions from `install.ps1`, not copies: `ln -s` in MSYS copies the directory
+unless `MSYS=winsymlinks:nativestrict` is set, and `install.sh` refuses to run there rather than
+leave a copy that drifts.
 
 ### Claude Code
 
@@ -77,20 +93,31 @@ docs/DESIGN.md                  why this family exists and how it is built
 docs/HOUSE-STYLE.md             the writing contract every file follows
 docs/LINEAGE.md                 mechanism → source → license
 docs/PROVENANCE.md              measured originality, method, reproduce
-docs/SMOKE-RESULTS.md           four end-to-end runs and what they fixed
-scripts/check.py                quality gate: overlap, banned phrases, structure, tables
+docs/SMOKE-RESULTS.md           end-to-end runs and what they fixed
+scripts/check.py                quality gate: frontmatter, structure, links, overlap
+scripts/test_gate.py            proves the gate fails on each break it claims to catch
 scripts/provenance.py           originality report (n-gram containment, longest runs)
 scripts/install.ps1 / .sh       install into a Hermes skills directory
+CHANGELOG.md                    what changed, by version
 ```
 
 ## Quality gate
 
 ```bash
-python scripts/check.py --corpus /path/to/upstream/skills
+python scripts/check.py                          # structure, links, frontmatter
+python scripts/check.py --corpus /path/to/upstream/skills   # + originality
+python scripts/test_gate.py                      # 21 tests: each break is caught
 ```
 
-Checks: frontmatter, size caps, a Verification section per file, banned phrases, and 8-gram overlap
-against the upstream corpus (fails above 5% per file).
+The gate parses frontmatter with PyYAML (a strict fallback parser runs where PyYAML is absent),
+then checks: name matches the file or directory, description caps (60 chars for SKILL.md, 90 for a
+reference), `license: MIT`, `metadata.author: stx`, unknown keys, size caps, a `## Verification`
+section per file, banned phrases outside code fences, table rows with consistent pipe counts, every
+reference pointed to from its SKILL.md, every local Markdown link resolving on disk, and 8-gram
+overlap against an upstream corpus (fails above 5% per file).
+
+CI runs the gate and its tests on Ubuntu and Windows, then exercises both installers: link,
+idempotent rerun, repoint a stale link, dry run, and uninstall leaving the repo untouched.
 
 ## Lineage
 

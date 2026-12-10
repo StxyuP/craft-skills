@@ -1,6 +1,6 @@
 ---
 name: deck-craft
-description: "Build decks that argue, trace every number, and survive rendered inspection."
+description: "Build decks that argue, trace every number, survive review."
 license: MIT
 metadata:
   author: stx

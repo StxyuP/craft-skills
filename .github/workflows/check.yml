@@ -7,11 +7,74 @@ on:
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    name: gate (${{ matrix.os }}, ${{ matrix.python-version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
+      - name: Install gate dependencies
+        run: python -m pip install --disable-pip-version-check pyyaml
       - name: Run quality gate
         run: python scripts/check.py
+      - name: Run gate tests
+        run: python scripts/test_gate.py
+
+  installer:
+    name: installer (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test install.sh
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          bash scripts/install.sh "$dir"
+          test -L "$dir/code-craft"
+          test "$(readlink -f "$dir/code-craft")" = "$PWD/skills/code-craft"
+          bash scripts/install.sh "$dir"
+          bash scripts/install.sh --dry-run "$dir"
+          mkdir -p "$dir/elsewhere"
+          rm "$dir/deck-craft"
+          ln -s "$dir/elsewhere" "$dir/deck-craft"
+          bash scripts/install.sh "$dir"
+          test "$(readlink -f "$dir/deck-craft")" = "$PWD/skills/deck-craft"
+          bash scripts/install.sh --uninstall "$dir"
+          test ! -e "$dir/code-craft" && test ! -L "$dir/code-craft"
+      - name: Test install.ps1
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dir = Join-Path $env:RUNNER_TEMP "skills"
+          New-Item -ItemType Directory -Path $dir | Out-Null
+
+          ./scripts/install.ps1 -SkillsDir $dir
+          if (-not (Test-Path (Join-Path $dir "code-craft/SKILL.md"))) { throw "link does not resolve" }
+
+          ./scripts/install.ps1 -SkillsDir $dir
+          ./scripts/install.ps1 -DryRun -SkillsDir $dir
+
+          $stale = Join-Path $env:RUNNER_TEMP "stale"
+          New-Item -ItemType Directory -Path $stale | Out-Null
+          [System.IO.Directory]::Delete((Join-Path $dir "deck-craft"), $false)
+          New-Item -ItemType Junction -Path (Join-Path $dir "deck-craft") -Target $stale | Out-Null
+          ./scripts/install.ps1 -SkillsDir $dir
+          $item = Get-Item (Join-Path $dir "deck-craft") -Force
+          if (-not ($item.Target -like "*craft-skills*")) { throw "deck-craft was not repointed: $($item.Target)" }
+
+          ./scripts/install.ps1 -Uninstall -SkillsDir $dir
+          if (Test-Path (Join-Path $dir "code-craft")) { throw "uninstall left the link" }
+          if (-not (Test-Path "skills/code-craft/SKILL.md")) { throw "uninstall damaged the repo" }

@@ -28,8 +28,9 @@ Use when <one sentence that names the trigger and the outcome>.
 - <command, render, or observation that proves the work is done>
 ```
 
-- Frontmatter: `name`, `description` (≤ 90 chars, starts with a verb), `license: MIT`,
-  `metadata.author: stx`.
+- Frontmatter: `name`, `description` (SKILL.md ≤ 60 chars for the host index, reference ≤ 90; starts
+  with a verb), `license: MIT`, `metadata.author: stx`. The gate parses frontmatter with PyYAML, so a
+  malformed block fails the build instead of silently passing.
 - Rules are falsifiable. Each one names the check that proves it, or the failure it prevents.
 - Prefer tables for decision points and checklists for gates. Prose is for reasoning, not inventory.
 - Code blocks only for commands and shapes that must be exact. No pseudo-code tours.

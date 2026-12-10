@@ -1,6 +1,6 @@
 ---
 name: code-craft
-description: "Ship the smallest correct change, reviewed and verified by execution."
+description: "Ship the smallest correct change, then prove it runs."
 license: MIT
 metadata:
   author: stx

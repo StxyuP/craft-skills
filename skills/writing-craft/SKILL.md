@@ -1,6 +1,6 @@
 ---
 name: writing-craft
-description: "Write prose that sounds human, keeps its facts, and matches the intended voice."
+description: "Write prose that sounds human and keeps its facts."
 license: MIT
 metadata:
   author: stx

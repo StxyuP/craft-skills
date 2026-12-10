@@ -1,6 +1,6 @@
 ---
 name: visual-craft
-description: "Design interfaces with one direction, then verify rendered pixels."
+description: "Design with one direction, then verify rendered pixels."
 license: MIT
 metadata:
   author: stx
