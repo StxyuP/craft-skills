@@ -107,7 +107,7 @@ These treatments read as generated whatever the palette.
 
 ## 6. Open with the subject
 
-The first screen shows the most characteristic thing in the subject's world, in whatever form carries it best: a headline, a plate of photography, a live demo, a specimen, a table of real data, an object at full bleed.
+The first screen shows the most distinctive object or moment in the subject's world, in whatever form carries it best: a headline, a plate of photography, a live demo, a specimen, a table of real data, an object at full bleed.
 
 - The big number, small label, and gradient accent is the default opening. Use it only when the number is the product's actual claim and the label is not a placeholder.
 - The 50/50 split (headline, paragraph, two buttons, three stat columns on the right) is the template. Let the headline take the full width, sit it over the plate, or put the product view below it.

@@ -55,7 +55,7 @@ The description is the whole basis for invocation. If it fails, the body is neve
 
 - Imperative, second person. "Pin the fixed point", not "the reviewer should pin the fixed point".
 - One procedure. A skill with two procedures is two skills.
-- Every step ends on a completion criterion: the condition that says the step is done. "Context
+- Close every step with a completion test: the observable condition that says the step is done. "Context
   gathered" is not a criterion; "you can ask about a trade-off without having the basics explained"
   is.
 - Output format: give the exact template when the shape matters, and one example when it does not.
@@ -105,8 +105,8 @@ the structure is wrong: split the skill, or cut a branch and give it its own fil
 - One meaning in one place. Duplicated rules drift, and the agent will follow the stale copy.
 - Do not restate the environment (`package.json` scripts, `--help` output, the directory tree).
   Cache only lookups that are expensive or impossible, never the ones a single command answers.
-- Delete stale lines on every edit. A skill accretes sediment because adding feels safe and removing
-  feels risky; prune on the way in, not in a later pass that never comes.
+- Delete stale lines on every edit. A skill accretes sediment because adding looks safe while
+  deleting looks dangerous; prune on the way in, not in a later pass that never comes.
 
 ## No surprise rule
 

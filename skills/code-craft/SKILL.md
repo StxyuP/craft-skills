@@ -20,8 +20,8 @@ Use when writing, reviewing, refactoring, debugging, or red-teaming code.
 2. **Write the smallest complete change.** `references/smallest-change.md` decides scope: skip,
    reuse, stdlib, installed dependency, one line, minimum code. Complete means every caller,
    fixture, and test the change reaches is updated in the same pass.
-3. **Never cut the four load-bearing concerns:** validation at trust boundaries, error handling that
-   prevents data loss, security, accessibility. A "smaller" change that drops one is not smaller.
+3. **Never cut the four load-bearing concerns:** input validation where data crosses a boundary,
+   failure handling that cannot lose data, security, accessibility. A "smaller" change that drops one is not smaller.
 4. **Verify by execution, not by claim.** Run the suite and one end-to-end smoke path. Quote the
    command and its output. If you did not run it, write "not run".
 5. **One concern per commit.** A refactor never rides with a feature. Every slice reverts alone.

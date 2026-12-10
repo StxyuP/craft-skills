@@ -26,8 +26,9 @@ that spans code, UI, and docs can move between them without re-learning the lang
 - **Falsifiable rules.** "Verify computed, not declared" comes with the `getComputedStyle` call that
   proves it. "Every number traceable" comes with the claim table.
 - **Original text.** The methods were informed by the best public skill collections; the prose is
-  ours. `docs/LINEAGE.md` credits every mechanism, and a gate keeps 8-gram overlap under 5% against
-  the upstream sources.
+  ours. `docs/LINEAGE.md` credits every mechanism, `docs/PROVENANCE.md` reports the measured
+  originality (99.997% of 8-grams absent from upstream, zero 12-gram matches), and a gate keeps the
+  overlap under control against the upstream sources.
 - **Bounded.** Four skills, 27 files, no dependency tree. Load one reference at a time; each is
   120–220 lines.
 - **Tool-agnostic.** Commands are examples, not requirements. The procedure survives if you use a

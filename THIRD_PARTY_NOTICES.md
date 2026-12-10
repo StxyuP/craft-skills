@@ -18,15 +18,15 @@ available at https://www.apache.org/licenses/LICENSE-2.0.
 ## MIT License
 
 - **obra/superpowers** — process skills (`brainstorming`, `systematic-debugging`,
-  `verification-before-completion`, `writing-skills`). Copyright Obra. MIT.
+  `verification-before-completion`, `writing-skills`). Copyright (c) 2025 Jesse Vincent. MIT.
   https://github.com/obra/superpowers
-- **mattpocock/skills** — `code-review`, `writing-for-agents`. Copyright Matt Pocock. MIT.
+- **mattpocock/skills** — `code-review`, `writing-for-agents`. Copyright (c) 2026 Matt Pocock. MIT.
   https://github.com/mattpocock/skills
 - **addyosmani/agent-skills** — `code-review-and-quality`, `code-simplification`,
-  `source-driven-development`, `frontend-ui-engineering`. Copyright Addy Osmani. MIT.
+  `source-driven-development`, `frontend-ui-engineering`. Copyright (c) 2025 Addy Osmani. MIT.
   https://github.com/addyosmani/agent-skills
-- **DietrichGebert/ponytail** — the smallest-complete-change ladder. Copyright Dietrich Gebert. MIT.
-  https://github.com/DietrichGebert/ponytail
+- **DietrichGebert/ponytail** — the smallest-complete-change ladder. Copyright (c) 2026
+  DietrichGebert. MIT. https://github.com/DietrichGebert/ponytail
 
 ## Notes
 

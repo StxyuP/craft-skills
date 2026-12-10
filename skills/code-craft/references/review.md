@@ -32,7 +32,7 @@ Use when reviewing a branch, PR, or work-in-progress diff against a fixed point.
 - **Standards axis**: does the code follow this repo's documented way of writing code?
 - **Spec axis**: does the code do what the originating request asked, no more and no less?
 - Run them as two passes, in parallel subagents when available. Report them under separate headings.
-- Never merge, dedupe, or rerank findings across axes. A change can pass one axis and fail the other,
+- Never merge, dedupe, or rerank findings across axes. A change can satisfy one axis while failing the other,
   and a merged report hides exactly that.
 
 ## 4. Five quality dimensions (inside the standards axis)
@@ -41,7 +41,7 @@ Use when reviewing a branch, PR, or work-in-progress diff against a fixed point.
 |---|---|
 | Correctness | Does it match the spec? Are null, empty, and boundary values handled? Do error paths work, or only the happy path? Do the tests assert behavior or only exercise it? Any off-by-one, race, or stale-state window? |
 | Readability | Are names specific (`data`, `temp`, `result` are findings)? Is control flow linear? Dead artifacts: no-op variables, compat shims, `// removed` comments? Could this be fewer lines without becoming cryptic? |
-| Architecture | Does it follow an existing pattern or invent one, and is the invention justified? Are module boundaries intact? Is the new branch bolted onto an unrelated flow? Do repeated conditionals on the same shape signal a missing model or dispatcher? |
+| Architecture | Does it follow an existing pattern or invent one, and is the invention justified? Are module boundaries intact? Is the new branch bolted onto an unrelated flow? When the same shape is tested by repeated conditionals, is a model or dispatcher missing? |
 | Security | Is every trust boundary validated? Injection surface (SQL, shell, HTML, path)? Secrets in code or logs? Authorization checked on the server, not only hidden in UI? New dependency risk? |
 | Performance | Only with evidence: N+1 queries, unbounded loops, allocation in a hot path, payload growth, missing index. Name the measurement; do not speculate. |
 

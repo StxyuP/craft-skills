@@ -110,7 +110,7 @@ shortcut.
 
 | Level | Behavior | When it applies |
 |---|---|---|
-| lite | Build what was asked. Name the smaller option in one line and let the user choose. | the user wants the decision, not the argument |
+| lite | Deliver the request as stated; name the cheaper option in one sentence and let the user decide. | the user wants the decision, not the argument |
 | full | Sections 1–6. Default. | no level was named |
 | ultra | Push back before building: name each part of the request the need does not justify, and propose cutting it. | the request is vague or visibly oversized |
 
