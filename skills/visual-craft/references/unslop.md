@@ -153,4 +153,5 @@ Keep a real brand: a logo, a color, or a typeface the client chose stays, and th
 - `grep -rE 'transition: all|animate-(pulse|ping)|text-transform: uppercase' src` returns only explained exceptions.
 - No emoji remains in interface chrome; each surviving icon is from one family at one size and stroke.
 - Contrast measured for body text, muted text, and the accent pair; all pass 4.5:1 or are listed as exceptions.
+- Optical balance at `1440x900`: the hero columns share a baseline or the shorter one is centered; no dead gap larger than one spacing step.
 - The no-regression list ran, and every item passed or is written down with its owner.

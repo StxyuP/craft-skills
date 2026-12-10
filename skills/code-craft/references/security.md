@@ -41,7 +41,7 @@ API endpoints, or data that must not leak.
 |---|---|---|
 | SQL | Parameterized queries only | String-built WHERE/ORDER BY, raw ORM fragments, `LIKE` concatenation |
 | Shell | Argument arrays, no shell interpolation | `shell=True`, `exec`, backticks with user data |
-| HTML | Escape by default | `dangerouslySetInnerHTML`, `v-html`, template `|safe` |
+| HTML | Escape by default | `dangerouslySetInnerHTML`, `v-html`, template `safe` filter |
 | Path | Resolve, then prefix-check | `..`, absolute paths, symlinks, user-named files |
 | SSRF | Allowlist hosts and schemes | URL fetchers, webhooks, image proxies, metadata IPs |
 | Redirect | Relative or allowlisted | `next=`, `return_to=`, `Referer`-driven jumps |

@@ -151,4 +151,5 @@ Read the final text at speaking speed. Three failures, three fixes:
   `grep -nE 'ไม่ใช่แค่|โดยสรุปแล้ว|ปฏิเสธไม่ได้ว่า|ในยุคที่|ถือได้ว่า|นับเป็น|อย่างมีนัยสำคัญ|ยกระดับ|ปลดล็อก|อย่างแท้จริง|ครบครัน' <output>` returns no line.
 - Every number, name, and date in the output appears in the source with the same value.
 - In every paragraph of four or more sentences, the longest sentence is at least twice the shortest.
+- Thai clause length (split on spaces, commas, periods): no clause over 120 characters; in any paragraph of four or more clauses, at least one under 40 and one over 80. Counting sentences by punctuation alone undercounts Thai.
 - Read aloud once: no line needs a second pass to parse.

@@ -76,7 +76,11 @@ skills/<name>/references/*.md   one procedure per file, with a Verification sect
 docs/DESIGN.md                  why this family exists and how it is built
 docs/HOUSE-STYLE.md             the writing contract every file follows
 docs/LINEAGE.md                 mechanism → source → license
-scripts/check.py                quality gate: overlap, banned phrases, structure
+docs/PROVENANCE.md              measured originality, method, reproduce
+docs/SMOKE-RESULTS.md           four end-to-end runs and what they fixed
+scripts/check.py                quality gate: overlap, banned phrases, structure, tables
+scripts/provenance.py           originality report (n-gram containment, longest runs)
+scripts/install.ps1 / .sh       install into a Hermes skills directory
 ```
 
 ## Quality gate

@@ -72,6 +72,43 @@ def corpus_files(path: Path) -> list[Path]:
     return sorted(p for p in path.rglob("*.md") if p.is_file())
 
 
+def count_pipes(line: str) -> int:
+    """Count unescaped pipe characters in a markdown table row."""
+    n = 0
+    prev = ""
+    for ch in line:
+        if ch == "|" and prev != "\\":
+            n += 1
+        prev = ch
+    return n
+
+
+def table_problems(text: str, rel: str) -> list[str]:
+    """Every row in a markdown table must have the same unescaped-pipe count as its header."""
+    problems: list[str] = []
+    in_fence = False
+    header_pipes: int | None = None
+    for line_no, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            header_pipes = None
+            continue
+        if in_fence:
+            continue
+        if stripped.startswith("|"):
+            pipes = count_pipes(line)
+            if header_pipes is None:
+                header_pipes = pipes
+            elif pipes != header_pipes:
+                problems.append(
+                    f"{rel}:{line_no}: table row has {pipes} pipes, header has {header_pipes}"
+                )
+        else:
+            header_pipes = None
+    return problems
+
+
 def check_file(path: Path, corpus: dict[Path, set[tuple[str, ...]]]) -> list[str]:
     problems: list[str] = []
     text = path.read_text(encoding="utf-8")
@@ -95,6 +132,8 @@ def check_file(path: Path, corpus: dict[Path, set[tuple[str, ...]]]) -> list[str
 
     if "## Verification" not in text:
         problems.append(f"{rel}: missing `## Verification` section")
+
+    problems.extend(table_problems(text, rel))
 
     in_fence = False
     for line_no, line in enumerate(text.splitlines(), 1):

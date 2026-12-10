@@ -127,6 +127,7 @@ One verdict per report. Two verdicts mean the report has two targets; split it.
 |---|---|
 | "axe passed, so it is accessible" | axe covers a subset of WCAG. The keyboard walk covers the rest. |
 | "Contrast looks fine to me" | Read the two computed colors and compute the ratio. Eyes adapt; numbers do not. |
+| "The reviewer says the text looks low-contrast" | Compute the ratio before changing it. A vision model can false-positive on small muted text; a measured 5.07:1 passes. |
 | "Lighthouse scored 95, ship it" | The score is a weighted average. Read the failing audits by name. |
 | "The focus ring is ugly, I removed it" | Removing it is a BLOCKER. Restyle it, keep it visible. |
 | "The animation is short, reduced motion can wait" | Vestibular triggers do not scale with duration. Honour the media query. |
