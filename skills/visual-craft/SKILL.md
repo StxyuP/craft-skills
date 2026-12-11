@@ -50,11 +50,9 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 |---|---|
 | Find and pressure-test the visual direction | `references/direction.md` |
 | Add color, hierarchy, and focal interest to a flat page | `references/richness.md` |
-| Add scroll, reveal, transition, or 3D motion | `references/motion.md` |
-| Give the site one memorable technique tied to its subject | `references/signature.md` |
+| Add scroll, reveal, transition, or 3D motion; give the site one memorable technique tied to its subject | `references/motion.md` |
 | Execute layout, type, color, spacing, motion | `references/build.md` |
-| Remove an AI-looking surface from existing UI | `references/unslop.md` |
-| Critique UX, accessibility, performance | `references/audit.md` |
+| Critique UX, accessibility, performance; strip an AI-looking surface from existing UI | `references/audit.md` |
 | Author or validate design tokens / `DESIGN.md` | `references/tokens.md` |
 | Write interface copy | `references/copy.md` |
 

@@ -70,7 +70,7 @@ portable Agent Skills layout: frontmatter plus Markdown plus optional `reference
 - "Review this branch since `main`" → `code-craft/references/review.md`
 - "This test fails and I don't know why" → `code-craft/references/debug.md`
 - "Make me a 10-slide investor update" → `deck-craft/references/narrative.md`, then `design.md`
-- "This landing page looks AI-generated" → `visual-craft/references/unslop.md`
+- "This landing page looks AI-generated" → `visual-craft/references/audit.md` sec. 8
 - "Turn this draft into something a human would write" → `writing-craft/references/humanize-th.md`
   or `humanize-en.md`
 - "Help me write this spec" → `writing-craft/references/doc-coauthoring.md`
