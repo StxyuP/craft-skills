@@ -80,3 +80,15 @@ Use when designing, building, redesigning, auditing, or unslopping a web interfa
 - The plan file exists and matches the shipped palette, type, and layout.
 - The judged half of the richness checklist passes at least 8 of 8, and the focal element is real
   content, not a placeholder.
+- Never trust agent self-reported metrics. Measure hues, chroma, type scale, surface, overflow, and
+  focus from `getComputedStyle` and real screenshots at `1440×900` and `390×844`. Cross-check every
+  number the agent quotes in its report before accepting its verdict; agents miscount hue bins,
+  confuse saturation with OKLCH chroma, and misstate body size (which changes type steps).
+- Beauty is a mandatory iteration loop, not a single pass and not taste. Counted floors passing
+  proves correctness, not beauty. Before `GO`, run the render-inspect-fix loop at both breakpoints:
+  one pass always; if a screenshot still reads plain, flat, or empty — an empty half, no second visual
+  entry point, no dark/light rhythm — keep looping (two or more passes) until the screenshot stops
+  reading plain. Each pass is logged: viewports captured, what looked flat, what changed, what remains
+  weak. A plain read after the loop is an honest `ITERATE` with named deficits, never a `GO`. The
+  loop's budget is the allocation, not a defect: a beauty loop costs roughly 3× a single build pass.
+  Plan for it, or downgrade the verdict and say so.

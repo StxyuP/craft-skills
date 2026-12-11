@@ -83,6 +83,10 @@ sizes in use.
 Run those counts over the two example pages before trusting your own reading of them: `plain.html`
 has 1 hue and 1 chromatic color, `rich.html` has 3 hues and 5 chromatic colors.
 
+The agent may quote its own counts in its report. Never trust them: recompute from `getComputedStyle`
+on the served page. Agents confuse saturation with OKLCH chroma, miscount hue bins, and misstate
+body size (which changes type steps).
+
 | Floor | Value | Why it exists |
 
 | Floor | Value | Why it exists |
@@ -209,7 +213,14 @@ Judged, at most two failures:
 11. At `390`, the focal point survives and nothing overflows.
 
 A page that meets every counted floor and still feels flat is failing 6, 8 or 10: the colors
-are there and the structure has no rhythm. Fix the structure, do not add a fourth hue.
+are there and the structure has no rhythm. Before `GO`, run the beauty loop on the judged items
+(6, 8, 10) — section rhythm, density variation, focal survival at `390`: one pass always; if the
+screenshot still reads plain, flat, or empty (an empty half, no second entry point, three pale
+sections in a row), keep looping — two or more passes — until it stops reading plain. Fix the
+structure (rhythm, b-roll, texture, a color-blocked band), do not add a fourth hue. Log each pass:
+viewports captured, what looked flat, what changed, what remains weak. A plain read after the loop
+is an `ITERATE` with named deficits, never a `GO`. Budget honestly: the loop costs roughly 3× a
+single build pass; that is the allocation that closes the gap, not a defect to apologize for.
 
 ## Red flags
 
