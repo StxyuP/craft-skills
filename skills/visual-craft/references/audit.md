@@ -133,7 +133,7 @@ One verdict per report. Two verdicts mean the report has two targets; split it.
 | "The animation is short, reduced motion can wait" | Vestibular triggers do not scale with duration. Honour the media query. |
 | "I fixed a few things while auditing" | Then the screenshot no longer matches the report. Audit first, fix after. |
 | "Mobile is the same layout, smaller" | Measure at `390 px`. Overflow, tap targets, and thumb reach all change. |
-| "Correctness passes, so it ships" | Beauty is a separate gate from correctness. Run the render-inspect-fix loop before GO; a plain read after the loop is ITERATE, not GO. |
+| "Correctness passes, so it ships" | Beauty is a separate gate from correctness. Run the render-inspect-fix loop in `references/richness.md` sec. 8 before GO; a plain read after the loop is ITERATE, not GO. |
 | "The report says GO on all counts" | Cross-check every quoted number against computed styles and screenshots. Agents miscount hues, chroma, and type scale steps; a report matching its own claim may still be wrong. |
 
 ## Verification
@@ -143,7 +143,7 @@ One verdict per report. Two verdicts mean the report has two targets; split it.
 - `lh-a11y.json` and `lh-perf.json` exist, and each quoted audit name appears in them.
 - The keyboard walk was performed, not assumed: at least one screenshot shows a visible focus ring.
 - Beauty iteration gate: after all `BLOCKER` and `CONFLICT` are resolved, run the render-inspect-fix
-  loop at both breakpoints before issuing `GO`. One pass always; if a screenshot still reads plain,
-  flat, or empty, keep looping (two or more passes) until it stops reading plain. Each pass is logged.
-  A plain read after the loop is an `ITERATE` with named deficits, never a `GO`. A counted-pass page
-  that still feels flat needs structure (rhythm, b-roll, texture), not another hue.
+  loop in `references/richness.md` sec. 8 before issuing `GO`: one pass always, then keep looping
+  until the screenshot stops reading plain. A plain read after the loop is an `ITERATE` with named
+  deficits, never a `GO`. A counted-pass page that still feels flat needs structure (rhythm,
+  b-roll, texture), not another hue.

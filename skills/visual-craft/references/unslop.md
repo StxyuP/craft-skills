@@ -82,7 +82,7 @@ Keep a real brand: a logo, a color, or a typeface the client chose stays, and th
 
 **Look for:** three or more families, six sizes inside a 4px range, headings at 700-900, gradient text, italic for emphasis, ALL-CAPS labels with wide tracking, negative tracking on 12px text, two competing heading scales.
 
-**Fix:** two families, one interface face plus at most a mono or a display partner. A real scale of five or six steps, for example `12 14 17 24 32 48`. Weights 400 and 500, 600 rare. Hierarchy from size and color, not weight. Sentence case everywhere. `tabular-nums` on figures, one number format across the screen. Tracking only on display sizes, `-0.01em` to `-0.03em`.
+**Fix:** two families, one interface face plus at most a mono or a display partner. Use the named type scale in `references/richness.md` sec. 3 (ratio 1.333 from 19px, six steps). Weights 400 and 500, 600 rare. Hierarchy from size and color, not weight. Sentence case everywhere. `tabular-nums` on figures, one number format across the screen. Tracking only on display sizes, `-0.01em` to `-0.03em`.
 
 **Do not break:** a brand face that is genuinely the brand, a mono used for code, tabular figures inside tables.
 
