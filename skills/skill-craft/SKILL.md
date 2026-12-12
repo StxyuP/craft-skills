@@ -20,7 +20,8 @@ Write only what changes a decision, put it where the decision is made, and delet
 
 1. **Write from a failure, not a topic.** A rule earns its place by preventing something that already
    happened: an error, a wrong claim, a repeated question, a correction. No failure behind it, no
-   rule. A skill written from a topic is an essay with frontmatter.
+   rule. Tell the failure as a mechanism, never as a report: counts, file names and case numbers from
+   one project are data, and they expire with that project.
 2. **Every line competes with the task.** Context spent reading the skill is context not spent on the
    work. A rule that needs a long read to reach is a rule that will be missed while the failure it
    describes happens again.
@@ -63,14 +64,10 @@ Every part earns its place or gets cut.
 ## Split before you grow
 
 A working ceiling: the entry file around 200 lines, a supporting file around 260. Past that, the file
-is read as prose and its rules stop landing.
+is read as prose: the reader takes the first screen and acts on it, so the rule that mattered sits
+below the fold, unread, while the failure it describes happens again.
 
-Measured case: a skill grew to 800 lines carrying the rule it existed for **twice**, 33 lines apart,
-while the defect that rule described was still live. It was loaded three times in one session and the
-failure still happened. Splitting it into a 109-line entry file plus nine supporting files, same
-content with one home per claim, is what made the rules reachable.
-
-The move is mechanical, and it must not lose content:
+Splitting is what makes the rules reachable. The move is mechanical, and it must not lose content:
 
 1. List the headings with line numbers.
 2. Group whole sections into one supporting file per phase, by line range, with a script. Slicing by
@@ -98,7 +95,7 @@ One file per situation. Loading both at once dilutes the procedure.
 | "I already wrote this rule elsewhere, repeating it is safer" | Repetition is how the two copies start disagreeing. Link instead. |
 | "The rule is obvious, it needs no example" | Obvious rules are the ones skipped. One coordinate beats three adjectives. |
 | "I'll state it as a principle so it generalizes" | A principle with no trigger is a poster. Name the moment the rule fires. |
-| "Nobody will read 800 lines" | They will load it, skim it, and act on the first screen. That is the whole failure. |
+| "It is long, but every line matters" | Length is not importance. They load it, skim the first screen, and act on that. The rest is paid for and not read. |
 | "The skill exists, so the behavior changed" | A skill that was never loaded, or never followed, changed nothing. Count the failure it prevents. |
 | "Naming the exact tool makes it actionable" | It makes it expire, and unportable. Name the capability; let the host pick the tool. |
 

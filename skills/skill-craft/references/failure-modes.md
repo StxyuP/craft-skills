@@ -24,7 +24,7 @@ holding? If not, it is a topic, not a trigger.
 ## 2. It loads and is not read
 
 **Mechanism.** Length. The reader takes the top of the file, the tables, and the bold, then acts. A
-rule on line 712 of 801 is not read; it is scrolled past while the failure happens.
+rule below the first screen is not read; it is scrolled past while the failure happens.
 
 **Rule.** Keep the entry file around 200 lines. Put the procedure for each phase in its own file and
 load it on demand. Rules that outrank every phase go above the routing table.

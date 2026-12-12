@@ -42,8 +42,8 @@ Keep prose for the one argument that needs reasoning. Tables for enumeration.
 ## Pass 5: replace adjectives with coordinates
 
 "Handle errors carefully" becomes "a boundary that cannot parse its input returns an error naming the
-field". "The log is unreliable" becomes "failure rows carry no reason, 23 of 23 measured, so the log
-cannot tell you why a call failed".
+field". "The log is unreliable" becomes "failure rows carry no reason, so the log cannot tell you why
+a call failed, and counting them proves it".
 
 A coordinate, whether a location, a measured count, or a named value, is shorter than an adjective
 and cannot be argued with.
