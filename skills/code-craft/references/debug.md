@@ -48,6 +48,7 @@ of hypothesizing without one.
 | Step | Command shape | Rules out |
 |---|---|---|
 | One test | `pytest tests/test_parse.py::test_empty -q` | sibling tests masking or polluting it |
+| Same fixture state | clear shared singletons in the fixture (scopes, queues, caches) | grants or side effects from one test silently passing or failing the next |
 | Verbose | `-vv` (pytest), `--reporter=verbose` (vitest), `-v` (go test) | truncated assertion detail |
 | Isolated | `-p no:randomly` (pytest-randomly), `-n0` (pytest-xdist), `--runInBand` (jest), `-count=1` (go test) | order dependence, cache, parallel race |
 | Same box | `docker compose run --rm app <cmd>` | host toolchain drift |
