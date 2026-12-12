@@ -10,7 +10,8 @@ metadata:
 
 Six ways a skill stops working, each with the mechanism and the check that catches it. The rule
 that prevents each mode is written once, in `SKILL.md`; this file names the mechanism, so you can
-recognize it in the wild.
+recognize it in the wild. Every mode is invisible from inside the file, which is why the check has to
+run from outside it.
 
 ## 1. It never loads
 
@@ -60,12 +61,6 @@ answer: "this case is different", "the check passed so it is fine", "I'll verify
 **Check.** Every rule that can be skipped has a red-flag row, and the thought is written in the
 agent's own voice, not a polite version of it. If the table is empty, the author has not watched the
 skill get used.
-
-## What the modes have in common
-
-Each one is invisible from inside the file. The skill reads well, the rules are true, and the
-behavior does not change. That is why verification counts the failure in later sessions instead of
-re-reading the file.
 
 ## Verification
 

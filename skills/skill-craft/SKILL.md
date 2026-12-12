@@ -1,6 +1,6 @@
 ---
 name: skill-craft
-description: "Use when writing a skill: make it load and be used."
+description: "Use when writing, auditing or trimming a skill."
 license: MIT
 metadata:
   author: stx
@@ -51,9 +51,6 @@ Each part answers one question, and its absence has one failure. A part that ans
 | Red flags | Why would a reader skip a rule? | The rule is read, agreed with, and bypassed. |
 | Verification | What observable result proves it worked? | "Done" means the file was written, not that behavior changed. |
 
-What gets read is the entry file, top to bottom: anything below the first screen competes with the
-task that caused the load.
-
 ## Ceiling
 
 The entry file holds around 200 lines, a supporting file around 260. Past that the file is read as
@@ -73,6 +70,7 @@ One file per situation. Loading both at once dilutes the procedure.
 
 | Thought | Reality |
 |---|---|
+| "I'll explain the background so the agent understands the domain" | Understanding is not a decision. Name the error the rule prevents; the domain belongs in the project's own docs. |
 | "This context is important, I'll add a paragraph" | Importance is not a reason to spend lines. A rule that changes a decision is; background is not. |
 | "I'll keep the full procedure here so it's all in one place" | One place means one load cost, paid on every unrelated task. Procedures belong in a supporting file. |
 | "I already wrote this rule elsewhere, repeating it is safer" | Repetition is how the two copies start disagreeing. Link instead. |
@@ -84,12 +82,9 @@ One file per situation. Loading both at once dilutes the procedure.
 
 ## Verification
 
-Each line is a check someone can run, not a restatement of the contract.
+Run each mode's check in `references/failure-modes.md`; every mode either does not apply to this
+skill or passes. Two things no mode covers:
 
-- The trigger line alone tells a stranger whether the skill applies to the task in their hands.
-- Searching a distinctive phrase from each claim returns exactly one file.
-- The first-screen read in `references/failure-modes.md` mode 2 passes: the action for a real task
-  is visible without scrolling.
 - Every supporting file is reached by exactly one routing row, and every row has a file.
-- Each red-flag row answers a rationalization that a real use produced, in the reader's own voice.
-- The error the skill prevents either stops appearing in later sessions, or it does not.
+- The failure the skill prevents is countable in later sessions: the error stops appearing, or it
+  does not.
