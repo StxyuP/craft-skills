@@ -22,6 +22,8 @@ Use when writing, reviewing, refactoring, debugging, or red-teaming code.
    fixture, and test the change reaches is updated in the same pass.
 3. **Never cut the four load-bearing concerns:** input validation where data crosses a boundary,
    failure handling that cannot lose data, security, accessibility. A "smaller" change that drops one is not smaller.
+   A boundary that cannot parse its input returns an error naming the field and the shape it wants;
+   substituting a default is the failure the default will hide.
 4. **Verify by execution, not by claim.** Run the suite and one end-to-end smoke path. Quote the
    command and its output. If you did not run it, write "not run".
 5. **One concern per commit.** A refactor never rides with a feature. Every slice reverts alone.

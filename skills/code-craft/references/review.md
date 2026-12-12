@@ -39,7 +39,7 @@ Use when reviewing a branch, PR, or work-in-progress diff against a fixed point.
 
 | Dimension | Questions that produce findings |
 |---|---|
-| Correctness | Does it match the spec? Are null, empty, and boundary values handled? Do error paths work, or only the happy path? Do the tests assert behavior or only exercise it? Any off-by-one, race, or stale-state window? |
+| Correctness | Does it match the spec? Are null, empty, and boundary values handled? Is an unparsable value rejected by name, or silently replaced by a default? Do error paths work, or only the happy path? Do the tests assert behavior or only exercise it? Any off-by-one, race, or stale-state window? |
 | Readability | Are names specific (`data`, `temp`, `result` are findings)? Is control flow linear? Dead artifacts: no-op variables, compat shims, `// removed` comments? Could this be fewer lines without becoming cryptic? |
 | Architecture | Does it follow an existing pattern or invent one, and is the invention justified? Are module boundaries intact? Is the new branch bolted onto an unrelated flow? When the same shape is tested by repeated conditionals, is a model or dispatcher missing? |
 | Security | Is every trust boundary validated? Injection surface (SQL, shell, HTML, path)? Secrets in code or logs? Authorization checked on the server, not only hidden in UI? New dependency risk? |
@@ -75,6 +75,8 @@ Verdict: `GO` merge as-is · `ITERATE` named fixes, then re-review · `RETHINK` 
   the contract.
 - A bug fix must show RED before GREEN: reproduce the failure on the base commit, then show the fix
   passing. A fix with no failing-first evidence is unproven.
+- A tool result is a claim too. `{status: "ok"}` from an action that only queued or parked the work
+  is not evidence the effect happened: verify the file, the row, or the open tab before reporting it done.
 - Quote the command and the output line that proves the point.
 
 ## 8. Report format
@@ -106,6 +108,7 @@ Three lines per finding: what, coordinate plus evidence, fix options. No praise,
 | "That's just a nit" | If it needs a paragraph, it is structural. Propose the remedy. |
 | "No spec, so I'll infer intent from the code" | That is the standards axis. Mark spec absent. |
 | "The diff is huge but I'll skim it" | Change size is the first finding. Split before reviewing. |
+| "`args.get('x') or 1` is a harmless default" | A default hides the malformed input that will one day arrive. Reject it at the boundary; default only where the spec calls the value optional. |
 
 ## Verification
 
