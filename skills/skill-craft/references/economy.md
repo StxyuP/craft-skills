@@ -8,8 +8,8 @@ metadata:
 
 # Cut lines without losing rules
 
-The first draft is always too long. These passes remove lines while keeping every rule that changes
-a decision. Run them in order; each one makes the next easier.
+Six passes, in order; each one makes the next easier. The target of every pass is a line that
+changes no decision.
 
 ## Pass 1: delete praise and narration
 
@@ -19,25 +19,31 @@ first.
 
 ## Pass 2: merge duplicates
 
-Search for the rule you are most proud of. It is usually written twice. Keep the version with the
-coordinate or the example, delete the other, and leave a pointer if the second location needs it.
-
-Two copies of a claim is the most expensive defect in a skill: it costs lines twice and it will
-disagree with itself within a month.
+Search for the rule you are most proud of; it is usually written twice. Keep the version with the
+coordinate or the example, delete the other, and leave a pointer where the second location needs it.
+The mechanism that makes this the most expensive defect is in `failure-modes.md`, mode 3.
 
 ## Pass 3: move procedure out
 
-Anything that is a sequence for one phase, such as a migration, a review, or a diagnosis, goes to its
-own file. The entry file keeps the routing row and the rules that apply to every phase.
+A sequence that only matters for one kind of task becomes a supporting file; the entry file keeps the
+routing row and the rules that outrank every phase. Test: if the section only matters when the task
+is of one kind, it is a supporting file.
 
-Test: if the section only matters when the task is of one kind, it is a supporting file.
+When the file is over the ceiling, this pass is also the split, and it must not lose content:
+
+1. List the headings with line numbers.
+2. Group whole sections into one supporting file per phase, by line range, with a script. Slicing by
+   range preserves the words; retyping loses them.
+3. Write the entry file by hand: shape, rules that outrank every area, the routing table, verification.
+4. Prove no loss: every substantive line of the original must appear in the new files, and the only
+   unmatched lines are the ones you meant to delete.
+5. Merge duplicates while slicing. That is the moment the drift becomes visible.
 
 ## Pass 4: turn prose into a table
 
 Three or more parallel cases become a table: situation, what to do, what goes wrong. A table is read
-in one glance; the same content as paragraphs is read as a wall.
-
-Keep prose for the one argument that needs reasoning. Tables for enumeration.
+in one glance; the same content as paragraphs is read as a wall. Keep prose for the one argument that
+needs reasoning, and tables for enumeration.
 
 ## Pass 5: replace adjectives with coordinates
 
@@ -51,18 +57,8 @@ and cannot be argued with.
 ## Pass 6: delete the rule the machine already enforces
 
 If a linter, a test, or a type system refuses the mistake, the skill does not need to warn about it.
-Duplicating an enforced rule spends lines to create a second source that can go stale.
-
-Keep the rule only when the check is expensive, absent, or easy to bypass.
-
-## What to keep even when cutting
-
-- **The trigger.** Cutting the "when" to save a line produces a rule nobody applies.
-- **The check.** Cutting verification is how a skill becomes aspirational.
-- **One example per rule that can be misread.** The example is usually the line that makes the rule
-  stick; cut the second and third example instead.
-- **The failure that caused the rule.** One clause, with its coordinate. It makes the rule credible
-  and lets a future reader decide whether it is still true.
+Duplicating an enforced rule spends lines to create a second source that can go stale. Keep the rule
+only when the check is expensive, absent, or easy to bypass.
 
 ## When to stop
 
@@ -72,7 +68,8 @@ procedure.
 
 ## Verification
 
-- Each pass was applied or explicitly skipped with a reason.
-- No rule lost its trigger, its check, or its one example.
-- The cut file survives a first-screen read: the action for a real task is visible without scrolling.
-- Remaining lines each change a decision; a line that changes none is listed for deletion next pass.
+- Each pass was applied, or explicitly skipped with a reason named.
+- Every rule still carries its trigger, its one example, and its check: cutting may shorten those
+  three, never remove them.
+- Any remaining line that changes no decision is listed for deletion in the next pass.
+- A split proves no loss by line accounting: the unmatched lines are only the ones meant to go.

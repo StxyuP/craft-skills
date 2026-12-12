@@ -4,7 +4,7 @@ description: "Use when writing a skill: make it load and be used."
 license: MIT
 metadata:
   author: stx
-  version: "0.7.0"
+  version: 0.7.0
   family: craft-skills
 ---
 
@@ -37,51 +37,34 @@ Write only what changes a decision, put it where the decision is made, and delet
 6. **Delete before you add.** The first draft is always too long. Cutting is not styling; it is how
    the remaining rules get read.
 
-## The load model
+## Shape
 
-| Question | What decides it |
-|---|---|
-| Does it load at all? | The frontmatter trigger line, in the words a user would actually say. A topic name is not a trigger. |
-| What gets read? | The entry file, top to bottom. Anything below the fold competes with the task that caused the load. |
-| Is it followed? | Whether the rule sits where the decision happens, and whether checking it costs one action. |
-| Does it stay true? | Whether each claim has exactly one home. |
-| Does it improve? | Whether the failure it prevents can be counted in later sessions. |
+Each part answers one question, and its absence has one failure. A part that answers nothing is cut.
 
-## Anatomy
-
-Every part earns its place or gets cut.
-
-| Part | What it earns | Failure when missing |
+| Part | The question it answers | Failure when it is wrong or missing |
 |---|---|---|
-| Trigger line | The load decision. The user's words first, then the behavior. | The skill never fires, or fires on everything. |
-| When to Use | The boundary: what is in scope, what is explicitly not. | Loaded for adjacent work, diluting the rules that mattered. |
-| Operating contract | The four to six rules that apply to every use, in imperative voice. | Rules scattered through the body; nothing to hang them on. |
-| Routing table | One row per situation, and the file to read next. | The whole file must be read for every task, so none of it is. |
-| Supporting files | The procedure for one phase, loaded on demand. | The entry file grows until the rules drown. |
-| Red flags | The rationalizations an agent uses to skip the rule, answered. | The rule is read, agreed with, and bypassed. |
-| Verification | What observable result proves the skill worked. | "Done" means the file was written, not that behavior changed. |
+| Trigger line | Does it load at all? The user's words first, then the behavior. | Never fires, or fires on everything. |
+| When to Use | Is this task in scope? | Loaded for adjacent work, diluting the rules that mattered. |
+| Operating contract | What outranks every phase? | Rules scattered through the body; nothing to hang them on. |
+| Routing table | What gets read, and when? One row per situation. | The whole file must be read for every task, so none of it is. |
+| Supporting files | Where does a procedure live? | The entry file grows until the rules drown. |
+| Red flags | Why would a reader skip a rule? | The rule is read, agreed with, and bypassed. |
+| Verification | What observable result proves it worked? | "Done" means the file was written, not that behavior changed. |
 
-## Split before you grow
+What gets read is the entry file, top to bottom: anything below the first screen competes with the
+task that caused the load.
 
-A working ceiling: the entry file around 200 lines, a supporting file around 260. Past that, the file
-is read as prose: the reader takes the first screen and acts on it, so the rule that mattered sits
-below the fold, unread, while the failure it describes happens again.
+## Ceiling
 
-Splitting is what makes the rules reachable. The move is mechanical, and it must not lose content:
-
-1. List the headings with line numbers.
-2. Group whole sections into one supporting file per phase, by line range, with a script. Slicing by
-   range preserves the words; retyping loses them.
-3. Write the entry file by hand: shape, rules that outrank every area, the routing table, verification.
-4. Prove no loss: every substantive line of the original must appear in the new files, and the only
-   unmatched lines are the ones you meant to delete.
-5. Merge duplicates while slicing. That is the moment the drift becomes visible.
+The entry file holds around 200 lines, a supporting file around 260. Past that the file is read as
+prose and its rules stop landing. Splitting is a procedure, not a judgment call, and it lives in
+`references/economy.md`.
 
 ## Load one file
 
 | Situation | Read |
 |---|---|
-| A skill exists but the behavior it describes keeps happening anyway | `references/failure-modes.md` |
+| The skill exists, and the behavior it describes keeps happening anyway | `references/failure-modes.md` |
 | A draft is too long, or a rule reads as advice instead of an instruction | `references/economy.md` |
 
 One file per situation. Loading both at once dilutes the procedure.
@@ -101,12 +84,12 @@ One file per situation. Loading both at once dilutes the procedure.
 
 ## Verification
 
-- The trigger line names the moment in a user's words, and a stranger can tell from it alone whether
-  the skill applies.
-- Every rule traces to a real failure: an error, a wrong claim, a correction.
-- Every claim appears in exactly one file: searching a distinctive phrase returns one hit.
-- The entry file is within the ceiling, and every supporting file is reached by exactly one routing row.
-- A red-flag row exists for each rule an agent would rather skip.
-- No rule names a tool, path, or directory that exists on only one machine; the body reads the same
-  in any project, for any agent.
-- The skill's own failure is countable: the error it prevents either stops appearing or does not.
+Each line is a check someone can run, not a restatement of the contract.
+
+- The trigger line alone tells a stranger whether the skill applies to the task in their hands.
+- Searching a distinctive phrase from each claim returns exactly one file.
+- The first-screen read in `references/failure-modes.md` mode 2 passes: the action for a real task
+  is visible without scrolling.
+- Every supporting file is reached by exactly one routing row, and every row has a file.
+- Each red-flag row answers a rationalization that a real use produced, in the reader's own voice.
+- The error the skill prevents either stops appearing in later sessions, or it does not.
